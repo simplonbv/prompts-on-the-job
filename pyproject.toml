@@ -5,7 +5,8 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "kik-os",
+    "kik-os[project]",
+    "kik-oidc",
     "kik-prompts",
     "patterns",
 ]
@@ -14,6 +15,12 @@ dependencies = [
 exclude-newer = "7 days"
 
 [tool.uv.sources]
-kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "62e874690f43308fe542f710621ecb23c5b4c969" }
+kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "9b2759f72a1275b93e83dc546721687d12eecf76" }
 patterns = { git = "https://github.com/cornae/patterns.git", rev = "08790eda171c6d64cb01b36e8cb7037a289d8a7c" }
 kik-prompts = { git = "https://github.com/cornae/kik-prompts.git", rev = "e4964b02b378e98771560f17e707e9ee1e755cf8" }
+kik-oidc = { git = "https://github.com/simplonbv/kik-oidc.git", rev = "690a7646c3f56bcce75bfed0bbb695376a547a07" }
+
+#kik-os = { path = "../kik-os", editable = true }
+#kik-prompts = { path = "../kik-prompts", editable = true }
+#patterns = { path = "../patterns", editable = true }
+#kik-oidc = { path = "../kik-oidc", editable = true }

@@ -6,7 +6,12 @@ import time
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, Request, build_opener
+from urllib.request import (
+    HTTPCookieProcessor,
+    HTTPRedirectHandler,
+    Request,
+    build_opener,
+)
 
 BASE_URL = "http://localhost:8000"
 
@@ -28,7 +33,9 @@ def expect_status(opener, path, expected, *, data=None, headers=None):
     with request(opener, path, data=data, headers=headers) as response:
         if response.status != expected:
             method = "POST" if data is not None else "GET"
-            raise SystemExit(f"{method} {path}: expected HTTP {expected}, got {response.status}")
+            raise SystemExit(
+                f"{method} {path}: expected HTTP {expected}, got {response.status}"
+            )
 
 
 def wait_until_ready(opener):
@@ -45,10 +52,12 @@ def wait_until_ready(opener):
 
 
 def main():
-    config = json.loads(subprocess.check_output(
-        ["docker", "compose", "-f", "compose.yaml", "config", "--format", "json"],
-        text=True,
-    ))
+    config = json.loads(
+        subprocess.check_output(
+            ["docker", "compose", "-f", "compose.yaml", "config", "--format", "json"],
+            text=True,
+        )
+    )
     env = config["services"]["setup"]["environment"]
     username = env.get("KIK_ADMIN_EMAIL", "").strip().lower()
     password = env.get("KIK_ADMIN_PASSWORD", "")
@@ -60,12 +69,16 @@ def main():
     wait_until_ready(opener)
     expect_status(opener, "/beheer/", 302)
     expect_status(opener, "/login/", 200)
-    csrf_token = next((cookie.value for cookie in cookies if cookie.name == "csrftoken"), None)
+    csrf_token = next(
+        (cookie.value for cookie in cookies if cookie.name == "csrftoken"), None
+    )
     if not csrf_token:
         raise SystemExit("GET /login/: expected a Django CSRF cookie.")
 
     expect_status(
-        opener, "/login/", 302,
+        opener,
+        "/login/",
+        302,
         data=urlencode({"username": username, "password": password}).encode(),
         headers={"X-CSRFToken": csrf_token, "Origin": BASE_URL},
     )
