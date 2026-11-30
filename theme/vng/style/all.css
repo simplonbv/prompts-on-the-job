@@ -97,6 +97,7 @@
     /* ── Shape: 20px on cards and wells, 12px on buttons and fields ──── */
     --border-radii: 20px;
     --border-radii-medium: 12px;
+    --kik-window-control-border-radius: 50%;
     --button-border-radius: var(--border-radii-medium);
     --pat-button-border-radius: var(--border-radii-medium);
     --border-radii-small: 6px;
