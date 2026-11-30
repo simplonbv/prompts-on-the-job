@@ -9,9 +9,10 @@ repositories together:
 | **Kik-OS**, the platform | [cornae/kik-os](https://github.com/cornae/kik-os), installed as a package with its `project` extra: the installation's settings, sign-in, administration and first-run setup (`kik_os.project`) |
 | **Patterns**, the front end's bottom layer | [cornae/patterns](https://github.com/cornae/patterns) |
 | **Prompts**, the app | [cornae/kik-prompts](https://github.com/cornae/kik-prompts), a package that registers itself with Kik-OS |
+| **OIDC**, the app | [simplonbv/kik-oidc](https://github.com/simplonbv/kik-oidc), a package that implements OIDC for Kik-OS |
 
 No Kikaron: the image installs these three packages and nothing else.
-Which version of each goes in is pinned in [`versions.env`](versions.env).
+Which version of each goes in is pinned in [`pyproject.toml`](pyproject.toml).
 
 ## What is here
 
@@ -47,7 +48,10 @@ language model from `KIK_LLM_*`. Every later start changes none of that.
 With OIDC enabled (`KIK_REQUIRE_OIDC=yes`), register
 `<origin>/oidc/callback` and `<origin>/oidc/logged-out` with the identity
 provider, and provision a stable `KIK_OS_SECRET_KEY` for encrypted credentials.
-The trusted UserInfo `organization` claim selects (or creates) the hub.
+The trusted UserInfo `organization` claim selects the hub by slug. In single-hub
+mode the hub must already exist; in schema mode OIDC can create it.
+The issuer migration requires an empty SSO profile table and aborts if it finds
+legacy profiles whose issuers are unknown.
 
 People and their roles, the hub and the language models are managed under
 `/beheer/` (the administration), as the first administrator.
