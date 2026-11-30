@@ -10,6 +10,7 @@ set -euo pipefail
 M="uv run -m django"
 
 export KIK_HOSTS="${HOST}"
+export PYTHONPATH="/srv${PYTHONPATH:+:$PYTHONPATH}"
 export KIK_CSRF_ORIGINS="${ORIGIN:-https://$HOST}"
 
 setup() {

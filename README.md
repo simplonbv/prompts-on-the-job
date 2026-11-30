@@ -44,6 +44,11 @@ database, makes the hub (`KIK_HUB_NAME`), makes
 `KIK_ADMIN_EMAIL` its administrator with `KIK_ADMIN_PASSWORD`, and adds the
 language model from `KIK_LLM_*`. Every later start changes none of that.
 
+With OIDC enabled (`KIK_REQUIRE_OIDC=yes`), register
+`<origin>/oidc/callback` and `<origin>/oidc/logged-out` with the identity
+provider, and provision a stable `KIK_OS_SECRET_KEY` for encrypted credentials.
+The trusted UserInfo `organization` claim selects (or creates) the hub.
+
 People and their roles, the hub and the language models are managed under
 `/beheer/` (the administration), as the first administrator.
 

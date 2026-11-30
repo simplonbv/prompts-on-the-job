@@ -6,4 +6,6 @@ __pycache__/
 .github-token
 /static
 /data
+/.rpiv
+/.vscode
 *.rdb
