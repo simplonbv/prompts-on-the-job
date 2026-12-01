@@ -25,7 +25,7 @@ if OIDC_REQUIRED:
     KIK_EXTRA_OPEN_PATHS = ("/oidc",)
     KIK_CENTRAL_PATHS = ("/oidc/", "/logout/")
     issuer = _env("OIDC_ISSUER")
-    OIDC_RP_SCOPES = _env("OIDC_SCOPES", "openid email profile urn:zitadel:iam:org:id:401871944598684146")
+    OIDC_RP_SCOPES = _env("OIDC_SCOPES", "openid email profile")
     AUTHLIB_OAUTH_CLIENTS = {
         "oidc": {
             "client_id": _env("OIDC_CLIENT_ID"),
