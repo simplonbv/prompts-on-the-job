@@ -9,6 +9,8 @@ dependencies = [
     "kik-oidc",
     "kik-prompts",
     "patterns",
+    # The municipality list (potj_hubs_sync).
+    "PyYAML>=6",
 ]
 
 [tool.uv]
@@ -16,11 +18,11 @@ exclude-newer = "7 days"
 # kik-oidc pins its own (older) kik-os rev; use the one from the sources
 # below for everything. Keep this in step with the kik-os rev.
 override-dependencies = [
-    "kik-os[django,project] @ git+https://github.com/cornae/kik-os.git@4bf714d3919151f198089a7d3c48a0c571df7d48",
+    "kik-os[django,project] @ git+https://github.com/cornae/kik-os.git@62b550421e6071c41b9e256015684f37e4c09e0f",
 ]
 
 [tool.uv.sources]
-kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "4bf714d3919151f198089a7d3c48a0c571df7d48" }
+kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "62b550421e6071c41b9e256015684f37e4c09e0f" }
 patterns = { git = "https://github.com/cornae/patterns.git", rev = "08790eda171c6d64cb01b36e8cb7037a289d8a7c" }
 kik-prompts = { git = "https://github.com/cornae/kik-prompts.git", rev = "e4964b02b378e98771560f17e707e9ee1e755cf8" }
 kik-oidc = { git = "https://github.com/simplonbv/kik-oidc.git", rev = "9bbd53da62dc402f9feac68c893cbfcdfde0f028" }

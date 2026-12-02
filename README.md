@@ -83,7 +83,7 @@ repository provides the two images, built from
 
 The entrypoint knows these commands besides `setup` (compose) and `web`:
 
-- `k8s-setup`: `migrate`; then `kik_hubs_sync --file
+- `k8s-setup`: `migrate`; then `potj_hubs_sync --file
   "$KIK_MUNICIPALITIES_FILE" --grant-usage-to "$KIK_GRANT_USAGE_TO"`
   (skipped when `KIK_MUNICIPALITIES_FILE` is not set); then `kik_setup`. No
   `collectstatic`.
@@ -92,8 +92,10 @@ The entrypoint knows these commands besides `setup` (compose) and `web`:
 - anything else: `django-admin` with those arguments.
 
 `KIK_OIDC_CREATE_HUBS=no` stops a sign-in from creating a hub: hubs then come
-only from the municipality list. `GET /healthz` answers `ok` without signing
-in, also when OIDC is required.
+only from the municipality list (`potj_hubs_sync`, in this project:
+[`potj/hubs.py`](potj/hubs.py)). Probes: `GET /livez` is liveness (the process
+answers; no host check, sign-in or database), `GET /healthz` is readiness
+(it queries the database).
 
 To build `potj/server:dev` and `potj/assets:dev` from sibling checkouts
 (`../kik-os`, `../kik-prompts`, `../kik-oidc`, `../patterns`, as path

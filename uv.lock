@@ -11,7 +11,7 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P7D"
 
 [manifest]
-overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=4bf714d3919151f198089a7d3c48a0c571df7d48" }]
+overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=62b550421e6071c41b9e256015684f37e4c09e0f" }]
 
 [[package]]
 name = "asgiref"
@@ -504,7 +504,7 @@ dependencies = [
 [[package]]
 name = "kik-os"
 version = "0.39.142"
-source = { git = "https://github.com/cornae/kik-os.git?rev=4bf714d3919151f198089a7d3c48a0c571df7d48#4bf714d3919151f198089a7d3c48a0c571df7d48" }
+source = { git = "https://github.com/cornae/kik-os.git?rev=62b550421e6071c41b9e256015684f37e4c09e0f#62b550421e6071c41b9e256015684f37e4c09e0f" }
 
 [package.optional-dependencies]
 django = [
@@ -528,7 +528,6 @@ project = [
     { name = "nh3" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
-    { name = "pyyaml" },
     { name = "redis" },
     { name = "requests" },
 ]
@@ -724,14 +723,16 @@ dependencies = [
     { name = "kik-os", extra = ["django", "project"] },
     { name = "kik-prompts" },
     { name = "patterns" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "kik-oidc", git = "https://github.com/simplonbv/kik-oidc.git?rev=9bbd53da62dc402f9feac68c893cbfcdfde0f028" },
-    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=4bf714d3919151f198089a7d3c48a0c571df7d48" },
+    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=62b550421e6071c41b9e256015684f37e4c09e0f" },
     { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=e4964b02b378e98771560f17e707e9ee1e755cf8" },
     { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=08790eda171c6d64cb01b36e8cb7037a289d8a7c" },
+    { name = "pyyaml", specifier = ">=6" },
 ]
 
 [[package]]

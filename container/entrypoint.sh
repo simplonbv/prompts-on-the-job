@@ -7,7 +7,7 @@
 #                                    missing (kik_setup) — for compose
 #   potj-entrypoint k8s-setup        Kubernetes setup Job: migrate, sync the
 #                                    hubs from KIK_MUNICIPALITIES_FILE
-#                                    (kik_hubs_sync), then kik_setup; no
+#                                    (potj_hubs_sync), then kik_setup; no
 #                                    collectstatic (the assets image has them)
 #   potj-entrypoint wait-migrations  wait until every migration is applied
 #                                    (migrate --check every 5 s), then exit 0
@@ -35,7 +35,7 @@ setup() {
 k8s_setup() {
     $M migrate --noinput
     if [[ -n "${KIK_MUNICIPALITIES_FILE:-}" ]]; then
-        $M kik_hubs_sync --file "$KIK_MUNICIPALITIES_FILE" \
+        $M potj_hubs_sync --file "$KIK_MUNICIPALITIES_FILE" \
             --grant-usage-to "${KIK_GRANT_USAGE_TO:-}"
     else
         echo "KIK_MUNICIPALITIES_FILE is not set: not syncing the hubs." >&2

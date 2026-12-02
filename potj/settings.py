@@ -6,6 +6,9 @@ from kik_os.project.settings import *
 
 ROOT_URLCONF = "potj.urls"
 
+# This project as an app of its own: its management commands (potj_hubs_sync).
+INSTALLED_APPS.append("potj")
+
 # The built stylesheet (build_styles) in a folder of its own, such as one in
 # the image, instead of the data volume: the image sets KIK_STYLES_DIR, so a
 # server with a read-only root file system writes nothing but its media.
@@ -26,7 +29,7 @@ OIDC_REQUIRED = os.environ.get("KIK_REQUIRE_OIDC", "").strip().lower() in (
 OIDC_HTTP_TIMEOUT = 10
 # Whether a sign-in may create the hub of an organisation it does not know
 # (kik_oidc). Off where hubs come only from the municipality list
-# (kik_hubs_sync, the Kubernetes setup Job).
+# (potj_hubs_sync, the Kubernetes setup Job).
 OIDC_CREATE_HUBS = os.environ.get(
     "KIK_OIDC_CREATE_HUBS", "yes"
 ).strip().lower() not in (
