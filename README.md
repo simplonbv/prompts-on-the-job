@@ -23,7 +23,8 @@ Which version of each goes in is pinned in [`pyproject.toml`](pyproject.toml).
   from is in [`theme/vng/SYNC.md`](theme/vng/SYNC.md).
 - [`container/`](container/) — the image (`Containerfile`), what it does at start
   (`entrypoint.sh`: migrate, build the stylesheet, gather the static files,
-  make the hub, its administrator and the language model) and nginx in front.
+  make the hub, its administrator and the language model; `k8s-setup` and
+  `wait-migrations` for Kubernetes) and the nginx assets image.
 - [`compose.yaml`](compose.yaml) — one installation: Postgres, Redis, the app
   (one daphne process for HTTP and the assistant's sockets), nginx and traefik.
 - [`.env.example`](.env.example) — the settings: the host, the hub and its
@@ -65,6 +66,40 @@ not an organisation, so a **fine-grained** token cannot reach them: use
 scope. Nothing else is fetched; Kikaron is not needed.
 
 [traefik-tls]: https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/
+
+## Kubernetes
+
+The Helm charts, the municipality list and the local cluster setup live in
+[simplonbv/potj-deploy](https://github.com/simplonbv/potj-deploy). This
+repository provides the two images, built from
+[`container/Containerfile`](container/Containerfile):
+
+- target `server`: daphne on port 8000, as UID/GID 999, with
+  `KIK_TENANCY=schemas` set in the image. It runs with a read-only root file
+  system; only `/tmp` and the data volume on `/srv/data` (uploads) must be
+  writable. The built stylesheet is in the image (`KIK_STYLES_DIR`).
+- target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
+  static files under `/assets/`; it writes only to `/tmp`.
+
+The entrypoint knows these commands besides `setup` (compose) and `web`:
+
+- `k8s-setup`: `migrate`; then `kik_hubs_sync --file
+  "$KIK_MUNICIPALITIES_FILE" --grant-usage-to "$KIK_GRANT_USAGE_TO"`
+  (skipped when `KIK_MUNICIPALITIES_FILE` is not set); then `kik_setup`. No
+  `collectstatic`.
+- `wait-migrations`: runs `migrate --check` every 5 seconds until it
+  succeeds, then exits 0 (for an init container).
+- anything else: `django-admin` with those arguments.
+
+`KIK_OIDC_CREATE_HUBS=no` stops a sign-in from creating a hub: hubs then come
+only from the municipality list. `GET /healthz` answers `ok` without signing
+in, also when OIDC is required.
+
+To build `potj/server:dev` and `potj/assets:dev` from sibling checkouts
+(`../kik-os`, `../kik-prompts`, `../kik-oidc`, `../patterns`, as path
+sources in `pyproject.toml`), without a GitHub token, run
+`tools/build-local-images.sh`. It needs `docker buildx`, or uses the one in
+a running colima VM.
 
 ## Checks
 

@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: EUPL-1.2
 #
-#   potj-entrypoint setup   migrate, build the stylesheet, gather the static
-#                           files, make the hub, its administrator and the
-#                           language model when missing (kik_setup)
-#   potj-entrypoint web     daphne: HTTP and the assistant's sockets
-#   potj-entrypoint <cmd>   anything else: django-admin <cmd>
+#   potj-entrypoint setup            migrate, build the stylesheet, gather the
+#                                    static files, make the hub, its
+#                                    administrator and the language model when
+#                                    missing (kik_setup) — for compose
+#   potj-entrypoint k8s-setup        Kubernetes setup Job: migrate, sync the
+#                                    hubs from KIK_MUNICIPALITIES_FILE
+#                                    (kik_hubs_sync), then kik_setup; no
+#                                    collectstatic (the assets image has them)
+#   potj-entrypoint wait-migrations  wait until every migration is applied
+#                                    (migrate --check every 5 s), then exit 0
+#   potj-entrypoint web              daphne: HTTP and the assistant's sockets
+#   potj-entrypoint <cmd>            anything else: django-admin <cmd>
+#
+# Runs the virtual environment's programs directly (not `uv run`), so nothing
+# but /srv/data and /tmp has to be writable.
 set -euo pipefail
-M="uv run -m django"
+VENV="${VIRTUAL_ENV:-/srv/.venv}"
+M="$VENV/bin/python -m django"
 
 export KIK_HOSTS="${HOST}"
 export PYTHONPATH="/srv${PYTHONPATH:+:$PYTHONPATH}"
@@ -21,8 +32,31 @@ setup() {
     $M kik_setup
 }
 
+k8s_setup() {
+    $M migrate --noinput
+    if [[ -n "${KIK_MUNICIPALITIES_FILE:-}" ]]; then
+        $M kik_hubs_sync --file "$KIK_MUNICIPALITIES_FILE" \
+            --grant-usage-to "${KIK_GRANT_USAGE_TO:-}"
+    else
+        echo "KIK_MUNICIPALITIES_FILE is not set: not syncing the hubs." >&2
+    fi
+    $M kik_setup
+}
+
+wait_migrations() {
+    # PID 1 ignores TERM without a handler: stop when asked.
+    trap 'exit 143' TERM INT
+    until $M migrate --check >/dev/null 2>&1; do
+        echo "Waiting for the migrations to be applied..." >&2
+        sleep 5
+    done
+    echo "All migrations are applied." >&2
+}
+
 case "${1:-web}" in
     setup) setup ;;
-    web)   exec uv run daphne -b 0.0.0.0 -p 8000 --proxy-headers kik_os.project.asgi:application ;;
+    k8s-setup) k8s_setup ;;
+    wait-migrations) wait_migrations ;;
+    web)   exec "$VENV/bin/daphne" -b 0.0.0.0 -p 8000 --proxy-headers kik_os.project.asgi:application ;;
     *)     exec $M "$@" ;;
 esac

@@ -21,7 +21,7 @@ x-app: &app
     db: {condition: service_healthy}
     redis: {condition: service_healthy}
   volumes:
-    # Uploads and the built stylesheet.
+    # Uploads (the built stylesheet is in the image).
     - data:/srv/data:z
 
 services:
@@ -76,7 +76,7 @@ services:
       - "traefik.http.routers.assets.rule=PathPrefix(`/assets/`)"
       - "traefik.http.routers.assets.entrypoints=web"
       - "traefik.http.routers.assets.middlewares=addcache"
-      - "traefik.http.services.assets.loadbalancer.server.port=80"
+      - "traefik.http.services.assets.loadbalancer.server.port=8080"
       - "traefik.http.middlewares.addcache.headers.customresponseheaders.Cache-Control=public,no-cache,max-age 86400"
 
   setup:
