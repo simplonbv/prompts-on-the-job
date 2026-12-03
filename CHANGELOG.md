@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.1...v0.2.2) (2026-12-03)
+
+
+### Documentation
+
+* add publiccode.yml statement ([#27](https://github.com/simplonbv/prompts-on-the-job/issues/27)) ([009ddf2](https://github.com/simplonbv/prompts-on-the-job/commit/009ddf227263b3d872e8c0e34484aed6a5ec656c))
+
 ## [0.2.1](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.0...v0.2.1) (2026-12-03)
 
 
