@@ -1,0 +1,39 @@
+publiccodeYmlVersion: "0.4"
+name: prompts-on-the-job
+url: "https://github.com/cornae/prompts-on-the-job"
+platforms:
+  - web
+categories:
+  - knowledge-management
+  - learning-management-system
+developmentStatus: concept
+softwareType: standalone/web
+isBasedOn:
+  - "https://github.com/cornae/kik-os"
+description:
+  en:
+    shortDescription: "Prompts on the Job: learning to work with AI"
+    longDescription: >
+      Prompts on the Job is a platform to make people better at using AI tools
+      by providing tools to learn about, play with and discover prompts. It
+      combines extensive tutorial and reference documentation, helps you with
+      writing or updating prompts and provides a library of ready to use
+      prompts.
+    features:
+      - Challenges and submissions
+      - A library of existing prompts
+      - Comments on every prompt, challenge and help page
+legal:
+  license: EUPL-1.2
+maintenance:
+  type: "internal"
+  contacts:
+    - name: "Cornae"
+    - name: Wichert Akkerman
+      email: wichert@simplon.biz
+      affiliation: Simplon B.V.
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - nl
+    - en
