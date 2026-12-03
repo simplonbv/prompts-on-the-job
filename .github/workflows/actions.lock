@@ -9,12 +9,21 @@ workflows:
         - 'astral-sh/setup-uv@v10.4.0'
         - 'davidanson/markdownlint-cli2-action@v25.1.0'
         - 'hadolint/hadolint-action@v3.5.0'
+    '.github/workflows/pr-conventional-commits.yml':
+        - 'amannn/action-semantic-pull-request@v6.1.2'
+    '.github/workflows/release-please.yaml':
+        - 'googleapis/release-please-action@v4.4.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'amannn/action-semantic-pull-request@v6.1.2':
+        ref: 'v6.1.2'
+        commit: 'sha1-2252a14e810aa9b85c2d560bd7070c802206ecf6'
+        owner_id: 4038316
+        repo_id: 220418983
     'astral-sh/ruff-action@v4.1.0':
         ref: 'v4.1.0'
         commit: 'sha1-278981a28ce3188b1e39527901f38254bf3aac89'
@@ -30,6 +39,11 @@ dependencies:
         commit: 'sha1-3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7'
         owner_id: 1828270
         repo_id: 329203602
+    'googleapis/release-please-action@v4.4.1':
+        ref: 'v4.4.1'
+        commit: 'sha1-5c625bfb5d1ff62eadeeb3772007f7f66fdcf071'
+        owner_id: 16785467
+        repo_id: 262236530
     'hadolint/hadolint-action@v3.5.0':
         ref: 'v3.5.0'
         commit: 'sha1-06be81baf89a55ffd0e24b8f04a4185738dd3387'
