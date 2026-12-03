@@ -19,7 +19,7 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@v25.1.0
         with:
           globs: |
-            *.{md,markdown}
+            **/*.md
             !CHANGELOG.md
 
       - name: Lint Python

@@ -6,4 +6,4 @@ Job project.
 | ID | Decision | Status |
 | -- | -- | -- |
 | [001](./001-idm-architecture.md) | [IdM architecture](./001-idm-architecture.md) | in review |
-| [002](./002-mcp-service.md) | [Separate MCP service](./002-mcp-server.md) | in review |
+| [002](./002-mcp-service.md) | [Separate MCP service](./002-mcp-service.md) | in review |
