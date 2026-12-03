@@ -1,0 +1,14 @@
+# Changelog
+
+## [0.2.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* oidc authentication ([#11](https://github.com/simplonbv/prompts-on-the-job/issues/11)) ([ebbea9c](https://github.com/simplonbv/prompts-on-the-job/commit/ebbea9c9691b6234e96d8121eec6c7c91c8661af))
+* prepare images for Kubernetes ([#16](https://github.com/simplonbv/prompts-on-the-job/issues/16)) ([22d8610](https://github.com/simplonbv/prompts-on-the-job/commit/22d861091f2ec4f89f418b7f8ef156b95968778b))
+
+
+### Documentation
+
+* fix markdownlint issues and a broken link in the ADRs ([#19](https://github.com/simplonbv/prompts-on-the-job/issues/19)) ([db99f73](https://github.com/simplonbv/prompts-on-the-job/commit/db99f734e5335e113805383bf3e254ca287ea4ae))
