@@ -6,6 +6,7 @@ of its own (``KIK_TENANCY=schemas``). Used by ``manage.py potj_hubs_sync``.
 Built on Kik-OS's own hub provisioning (``kik_os.project.hubs.provision``);
 the list and how it is applied are this project's."""
 
+import dataclasses
 import re
 
 from kik_os import tenancy
@@ -21,12 +22,27 @@ class HubListError(ValueError):
     """The hub list cannot be used as it is; nothing was changed."""
 
 
-def read_hub_list(text):
-    """The hubs in a municipality list (YAML, ``municipalities:``) as
-    ``[{'slug', 'name', 'active'}]``, checked: every slug valid and once.
-    Keys this module does not use (the identity provider's) are ignored."""
+@dataclasses.dataclass(frozen=True)
+class HubConfig:
+    """One municipality from the list: the hub to have."""
+
+    slug: str
+    name: str
+    active: bool = True
+
+    @property
+    def schema(self):
+        """The name of the hub's schema."""
+        return tenancy.Schemas.PREFIX + self.slug.replace("-", "_")
+
+
+def parse_hub_list(text):
+    """The municipality list (YAML, ``municipalities:``) as
+    ``[HubConfig]``. Only the shape is checked here (a list of mappings, each
+    with a text ``slug`` and ``name`` and a boolean ``active``);
+    ``check_hub_list`` checks the values. Keys this module does not use (the
+    identity provider's) are ignored."""
     import yaml
-    from django.utils.text import slugify
 
     try:
         data = yaml.safe_load(text)
@@ -39,47 +55,71 @@ def read_hub_list(text):
     entries = data.get("municipalities") or []
     if not isinstance(entries, list):
         raise HubListError('"municipalities" must be a list')
-    found, seen = [], {}
+    found = []
     for number, entry in enumerate(entries, 1):
         if not isinstance(entry, dict):
             raise HubListError(f"entry {number} is not a mapping")
         slug = entry.get("slug")
+        if not isinstance(slug, str):
+            raise HubListError(f'entry {number}: "slug" must be a text')
+        name = entry.get("name", slug)
+        if not isinstance(name, str):
+            raise HubListError(f'entry {number} ({slug}): "name" must be a text')
+        active = entry.get("active", True)
+        if not isinstance(active, bool):
+            raise HubListError(
+                f'entry {number} ({slug}): "active" must be true or false'
+            )
+        found.append(HubConfig(slug=slug, name=name.strip(), active=active))
+    return found
+
+
+def check_hub_list(hubs):
+    """Check the *hubs* of a list (``parse_hub_list``) before anything is
+    made from them: every slug usable as a hub slug and a schema name, and
+    listed once; every name a short, non-empty text. Raises ``HubListError``
+    naming every problem."""
+    from django.utils.text import slugify
+
+    problems, seen = [], set()
+    for number, hub in enumerate(hubs, 1):
+        slug = hub.slug
         if (
-            not isinstance(slug, str)
-            or len(slug) > 100
+            len(slug) > 100
             or not _SLUG.match(slug)
             or slug != slugify(slug)
             or slug in RESERVED
             # kik_oidc refuses this one at sign-in (its URLs are /oidc/...).
             or slug == "oidc"
         ):
-            raise HubListError(f"entry {number}: {slug!r} is not a usable hub slug")
-        schema = tenancy.Schemas.PREFIX + slug.replace("-", "_")
-        if len(schema.encode()) > 63:
-            raise HubListError(
-                f"entry {number}: {slug!r} is too long for a schema name"
-            )
+            problems.append(f"entry {number}: {slug!r} is not a usable hub slug")
+            continue
+        if len(hub.schema.encode()) > 63:
+            problems.append(f"entry {number}: {slug!r} is too long for a schema name")
         if slug in seen:
-            raise HubListError(f"entry {number}: {slug!r} is listed twice")
-        seen[slug] = number
-        name = entry.get("name", slug)
-        if not isinstance(name, str) or not name.strip() or len(name) > 255:
-            raise HubListError(f'entry {number} ({slug}): "name" must be a short text')
-        active = entry.get("active", True)
-        if not isinstance(active, bool):
-            raise HubListError(
-                f'entry {number} ({slug}): "active" must be true or false'
-            )
-        found.append({"slug": slug, "name": name.strip(), "active": active})
-    return found
+            problems.append(f"entry {number}: {slug!r} is listed twice")
+        seen.add(slug)
+        if not hub.name or len(hub.name) > 255:
+            problems.append(f'entry {number} ({slug}): "name" must be a short text')
+    if problems:
+        raise HubListError("; ".join(problems))
+
+
+def read_hub_list(text):
+    """The hubs of a municipality list, parsed and checked."""
+    hubs = parse_hub_list(text)
+    check_hub_list(hubs)
+    return hubs
 
 
 def sync_hubs(entries, stdout=None):
-    """Make the hubs match *entries* (``read_hub_list``): missing ones made,
-    names and active state set, hubs not listed deactivated; then every
-    listed hub's schema made when missing, and every hub schema there is
-    migrated. Never drops a hub or a schema. Returns ``[(slug, schema)]`` of
-    every hub whose schema exists."""
+    """Make the hubs match *entries* (``[HubConfig]``, from
+    ``read_hub_list``): missing ones made, names and active state set, hubs
+    not listed deactivated. Then every listed hub's schema is made when
+    missing, inactive hubs' included, and every hub schema there is migrated:
+    those of inactive hubs and of hubs no longer listed too, so a hub that is
+    switched on again finds its schema up to date. Never drops a hub or a
+    schema. Returns ``[(slug, schema)]`` of every hub whose schema exists."""
     from django.db import transaction
     from kik_os import people
 
@@ -88,17 +128,17 @@ def sync_hubs(entries, stdout=None):
             stdout.write(line)
 
     model = people.hub_model()
-    wanted = {entry["slug"]: entry for entry in entries}
+    wanted = {entry.slug: entry for entry in entries}
     with transaction.atomic(using=tenancy.CENTRAL):
         for entry in entries:
             hub, made = model.objects.using(tenancy.CENTRAL).get_or_create(
-                slug=entry["slug"],
-                defaults={"name": entry["name"], "is_active": entry["active"]},
+                slug=entry.slug,
+                defaults={"name": entry.name, "is_active": entry.active},
             )
             if made:
                 say(f"Made the hub {hub.slug}.")
                 continue
-            values = {"name": entry["name"], "is_active": entry["active"]}
+            values = {"name": entry.name, "is_active": entry.active}
             changed = [
                 field for field, value in values.items() if getattr(hub, field) != value
             ]

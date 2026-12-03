@@ -79,7 +79,9 @@ repository provides the two images, built from
   system; only `/tmp` and the data volume on `/srv/data` (uploads) must be
   writable. The built stylesheet is in the image (`KIK_STYLES_DIR`).
 - target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
-  static files under `/assets/`; it writes only to `/tmp`.
+  static files under `/assets/`; it writes only to `/tmp`. Text files are
+  compressed at build time (`container/precompress.py`) and served with zstd
+  or gzip, whichever the client accepts (zstd first).
 
 The entrypoint knows these commands besides `setup` (compose) and `web`:
 
@@ -97,11 +99,13 @@ only from the municipality list (`potj_hubs_sync`, in this project:
 answers; no host check, sign-in or database), `GET /healthz` is readiness
 (it queries the database).
 
-To build `potj/server:dev` and `potj/assets:dev` from sibling checkouts
-(`../kik-os`, `../kik-prompts`, `../kik-oidc`, `../patterns`, as path
-sources in `pyproject.toml`), without a GitHub token, run
-`tools/build-local-images.sh`. It needs `docker buildx`, or uses the one in
-a running colima VM.
+To check a municipality list without applying it (in CI, say), run
+`potj_hubs_check FILE...`. It needs no database or secret key:
+
+```sh
+docker run --rm -e KIK_DEBUG=1 -v "$PWD/municipalities.yaml:/m.yaml:ro" \
+    potj/server potj_hubs_check /m.yaml
+```
 
 ## Checks
 

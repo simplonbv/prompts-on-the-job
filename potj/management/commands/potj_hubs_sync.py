@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""``manage.py potj_hubs_sync``: the hubs made to match the deployment's
-municipality list (``KIK_TENANCY=schemas``)::
+"""``manage.py potj_hubs_sync``: (un)provision municipalities::
 
     manage.py potj_hubs_sync --file municipalities.yaml
     manage.py potj_hubs_sync --file municipalities.yaml --grant-usage-to potj_app,potj_mcp
@@ -12,10 +11,13 @@ The list (unknown keys, such as the identity provider's, are ignored)::
         name: Gemeente Leiden
         active: true          # default true; false deactivates the hub
 
-Missing hubs are made, names and active state follow the list, hubs not in
-the list are deactivated. Every listed hub's schema is made when missing,
-and every hub schema there is migrated. Nothing is deleted, no schema is
-dropped; running it again changes nothing. With ``--grant-usage-to`` each
+Needs ``KIK_TENANCY=schemas``. Missing hubs are made, names and active state
+follow the list, hubs not in the list are deactivated. Every listed hub's
+schema is made when missing, also for an inactive hub. Every hub schema
+there is migrated, also those of inactive hubs and of hubs no longer in the
+list, so a hub that is switched on again is up to date. Nothing is deleted,
+no schema is dropped; running it again changes nothing. The list is checked
+first (as ``potj_hubs_check`` does); a list with a problem changes nothing. With ``--grant-usage-to`` each
 role gets ``USAGE`` on every hub schema and on ``public`` (the tables'
 rights come from the database's default privileges).
 """

@@ -51,6 +51,11 @@ class ReadHubListTest(unittest.TestCase):
 
         return hubs.read_hub_list(textwrap.dedent(text))
 
+    def hub(self, slug, name, active=True):
+        from potj import hubs
+
+        return hubs.HubConfig(slug=slug, name=name, active=active)
+
     def fails(self, text, words):
         from potj import hubs
 
@@ -62,9 +67,9 @@ class ReadHubListTest(unittest.TestCase):
         self.assertEqual(
             self.read(LIST),
             [
-                {"slug": "leiden", "name": "Gemeente Leiden", "active": True},
-                {"slug": "den-haag", "name": "Gemeente Den Haag", "active": True},
-                {"slug": "utrecht", "name": "Gemeente Utrecht", "active": False},
+                self.hub("leiden", "Gemeente Leiden"),
+                self.hub("den-haag", "Gemeente Den Haag"),
+                self.hub("utrecht", "Gemeente Utrecht", active=False),
             ],
         )
 
@@ -75,7 +80,7 @@ class ReadHubListTest(unittest.TestCase):
     def test_name_defaults_to_slug(self):
         self.assertEqual(
             self.read("municipalities: [{slug: zeist}]"),
-            [{"slug": "zeist", "name": "zeist", "active": True}],
+            [self.hub("zeist", "zeist")],
         )
 
     def test_bad_slugs(self):
@@ -97,7 +102,7 @@ class ReadHubListTest(unittest.TestCase):
                 self.fails(
                     f'municipalities: [{{slug: "{slug}"}}]', "not a usable hub slug"
                 )
-        self.fails("municipalities: [{name: x}]", "not a usable hub slug")
+        self.fails("municipalities: [{name: x}]", '"slug" must be a text')
 
     def test_schema_name_length(self):
         self.fails(
@@ -113,7 +118,22 @@ class ReadHubListTest(unittest.TestCase):
         self.fails("municipalities: [a]", "not a mapping")
         self.fails('municipalities: [{slug: a, active: "no"}]', '"active" must be')
         self.fails('municipalities: [{slug: a, name: ""}]', '"name" must be')
+        self.fails("municipalities: [{slug: a, name: 3}]", '"name" must be')
         self.fails("municipalities: [{slug: a", "not valid YAML")
+
+    def test_parse_then_check(self):
+        from potj import hubs
+
+        parsed = hubs.parse_hub_list(
+            "municipalities: [{slug: A}, {slug: a}, {slug: a}]"
+        )
+        self.assertEqual([hub.slug for hub in parsed], ["A", "a", "a"])
+        with self.assertRaises(hubs.HubListError) as caught:
+            hubs.check_hub_list(parsed)
+        # Every problem, not only the first.
+        self.assertIn("entry 1: 'A' is not a usable hub slug", str(caught.exception))
+        self.assertIn("entry 3: 'a' is listed twice", str(caught.exception))
+        self.assertEqual(self.hub("den-haag", "x").schema, "org_den_haag")
 
 
 def _run(args, env=None, data_dir=None, input_code=None):
@@ -155,6 +175,24 @@ class NeedsSchemasTest(unittest.TestCase):
             )
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("KIK_TENANCY=schemas", done.stderr)
+
+
+@unittest.skipUnless(HAS_PROJECT, "the project dependencies are not installed")
+class HubsCheckTest(unittest.TestCase):
+    """potj_hubs_check: no database, no KIK_TENANCY."""
+
+    def test_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good = pathlib.Path(tmp) / "good.yaml"
+            good.write_text(LIST)
+            bad = pathlib.Path(tmp) / "bad.yaml"
+            bad.write_text("municipalities: [{slug: a}, {slug: a}]")
+            done = _run(["potj_hubs_check", str(good)], data_dir=tmp)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("3 municipalities, all usable", done.stdout)
+            done = _run(["potj_hubs_check", str(good), str(bad)], data_dir=tmp)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("'a' is listed twice", done.stderr)
 
 
 @unittest.skipUnless(HAS_POSTGRES, "set KIK_TEST_DATABASE_HOST to run against Postgres")
