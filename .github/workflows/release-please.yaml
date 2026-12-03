@@ -22,21 +22,17 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
   images:
-    name: Publish ${{ matrix.target }} image
+    name: Publish images
     if: needs.release-please.outputs.release_created == 'true'
     needs: release-please
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [server, assets]
     env:
       TAG: ${{ needs.release-please.outputs.tag_name }}
-      IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.target }}
+      IMAGE: ghcr.io/${{ github.repository }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -46,9 +42,6 @@ jobs:
       - name: Use the container ignore file
         # Docker reads .dockerignore; keep .containerignore as the source.
         run: cp .containerignore .dockerignore
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4.4.0
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -60,28 +53,52 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - id: meta
-        name: Image tags and labels
+      # Both targets share the build stage; building them one after the other
+      # on the same builder builds it once. Only amd64: the deployment target.
+      - id: server-meta
+        name: Server image tags and labels
         uses: docker/metadata-action@v6.2.0
         with:
-          images: ${{ env.IMAGE }}
+          images: ${{ env.IMAGE }}/server
           tags: |
             type=semver,pattern={{version}},value=${{ env.TAG }}
             type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
             type=raw,value=latest
 
-      - name: Build and push
+      - name: Build and push the server image
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: container/Containerfile
-          target: ${{ matrix.target }}
-          platforms: linux/amd64,linux/arm64
+          target: server
+          platforms: linux/amd64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
+          tags: ${{ steps.server-meta.outputs.tags }}
+          labels: ${{ steps.server-meta.outputs.labels }}
+          annotations: ${{ steps.server-meta.outputs.annotations }}
           secrets: |
             github_token=${{ secrets.PRIVATE_DEPS_TOKEN }}
-          cache-from: type=gha,scope=${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+      - id: assets-meta
+        name: Assets image tags and labels
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ${{ env.IMAGE }}/assets
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
+            type=raw,value=latest
+
+      - name: Build and push the assets image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: container/Containerfile
+          target: assets
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.assets-meta.outputs.tags }}
+          labels: ${{ steps.assets-meta.outputs.labels }}
+          annotations: ${{ steps.assets-meta.outputs.annotations }}
+          secrets: |
+            github_token=${{ secrets.PRIVATE_DEPS_TOKEN }}

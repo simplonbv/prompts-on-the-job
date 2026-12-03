@@ -81,7 +81,7 @@ repository provides the two images, built from
 - target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
   static files under `/assets/`; it writes only to `/tmp`.
 
-Every release publishes both images, for linux/amd64 and linux/arm64, as
+Every release publishes both images, for linux/amd64 only, as
 `ghcr.io/simplonbv/prompts-on-the-job/server` and
 `ghcr.io/simplonbv/prompts-on-the-job/assets`, tagged with the version
 (`0.2.0`), its major and minor version (`0.2`) and `latest`.
