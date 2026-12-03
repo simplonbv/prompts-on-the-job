@@ -79,9 +79,7 @@ repository provides the two images, built from
   system; only `/tmp` and the data volume on `/srv/data` (uploads) must be
   writable. The built stylesheet is in the image (`KIK_STYLES_DIR`).
 - target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
-  static files under `/assets/`; it writes only to `/tmp`. Text files are
-  compressed at build time (`container/precompress.py`) and served with zstd
-  or gzip, whichever the client accepts (zstd first).
+  static files under `/assets/`; it writes only to `/tmp`.
 
 The entrypoint knows these commands besides `setup` (compose) and `web`:
 
