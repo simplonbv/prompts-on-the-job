@@ -28,6 +28,59 @@ jobs:
         with:
           dockerfile: container/Containerfile
 
+  test:
+    name: Test
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ secrets.PRIVATE_DEPS_TOKEN }}
+        run: |
+          if [[ -z "$GITHUB_TOKEN" ]]; then
+            echo '::error::Configure the PRIVATE_DEPS_TOKEN Actions secret to read the upstream repositories.'
+            exit 1
+          fi
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="url.https://x-access-token:${GITHUB_TOKEN}@github.com/cornae/.insteadOf" \
+          GIT_CONFIG_VALUE_0="https://github.com/cornae/" \
+            uv sync --locked
+
+      - name: Run tests
+        env:
+          # The installation fixture: potj_hubs_sync against this server.
+          KIK_TEST_DATABASE_HOST: localhost
+          KIK_TEST_DATABASE_PORT: "5432"
+          KIK_TEST_DATABASE_USER: postgres
+          KIK_TEST_DATABASE_PASSWORD: postgres
+        run: uv run --no-sync pytest -ra
+
   compose:
     name: Test container
     if: >-
