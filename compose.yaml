@@ -21,7 +21,7 @@ x-app: &app
     db: {condition: service_healthy}
     redis: {condition: service_healthy}
   volumes:
-    # Uploads (the built stylesheet is in the image).
+    # Uploads
     - data:/srv/data:z
 
 services:

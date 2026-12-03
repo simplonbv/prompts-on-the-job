@@ -11,6 +11,10 @@
 #                                    collectstatic (the assets image has them)
 #   potj-entrypoint wait-migrations  wait until every migration is applied
 #                                    (migrate --check every 5 s), then exit 0
+#   potj-entrypoint check-municipalities [FILE...]
+#                                    check municipality lists without applying
+#                                    them (potj_hubs_check); no file: stdin.
+#                                    Needs no database or secret key
 #   potj-entrypoint web              daphne: HTTP and the assistant's sockets
 #   potj-entrypoint <cmd>            anything else: django-admin <cmd>
 #
@@ -57,6 +61,8 @@ case "${1:-web}" in
     setup) setup ;;
     k8s-setup) k8s_setup ;;
     wait-migrations) wait_migrations ;;
+    # Only reads the lists: the development settings spare it a secret key.
+    check-municipalities) shift; KIK_DEBUG=1 exec $M potj_hubs_check "$@" ;;
     web)   exec "$VENV/bin/daphne" -b 0.0.0.0 -p 8000 --proxy-headers kik_os.project.asgi:application ;;
     *)     exec $M "$@" ;;
 esac

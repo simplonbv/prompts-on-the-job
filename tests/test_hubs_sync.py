@@ -1,30 +1,26 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""The hubs from the municipality list (manage.py potj_hubs_sync).
-Run: uv run python -m unittest discover tests
+"""The hubs from the municipality list (manage.py potj_hubs_sync and
+potj_hubs_check). Run: uv run pytest
 
 The list is read without a database. What needs the installation runs it in
-a process of its own (``potj.settings``). potj_hubs_sync itself needs Postgres: set
-KIK_TEST_DATABASE_HOST (and _PORT, _USER, _PASSWORD; a role that may create
-databases and roles) and it runs against a database of its own."""
+a process of its own (``potj.settings``). potj_hubs_sync itself needs
+Postgres: set KIK_TEST_DATABASE_HOST (and _PORT, _USER, _PASSWORD; a role
+that may create databases and roles) and it runs against a database of its
+own."""
 
-import importlib.util
 import os
 import pathlib
 import subprocess
 import sys
-import tempfile
 import textwrap
-import unittest
 import uuid
+
+import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-HAS_PROJECT = all(
-    importlib.util.find_spec(m) is not None
-    for m in ("django", "yaml", "channels", "psycopg")
-)
-HAS_POSTGRES = HAS_PROJECT and bool(os.environ.get("KIK_TEST_DATABASE_HOST"))
+from potj import hubs
 
 LIST = textwrap.dedent("""
     municipalities:
@@ -41,104 +37,8 @@ LIST = textwrap.dedent("""
 """)
 
 
-@unittest.skipUnless(
-    importlib.util.find_spec("yaml") and importlib.util.find_spec("django"),
-    "PyYAML or Django is not installed",
-)
-class ReadHubListTest(unittest.TestCase):
-    def read(self, text):
-        from potj import hubs
-
-        return hubs.read_hub_list(textwrap.dedent(text))
-
-    def hub(self, slug, name, active=True):
-        from potj import hubs
-
-        return hubs.HubConfig(slug=slug, name=name, active=active)
-
-    def fails(self, text, words):
-        from potj import hubs
-
-        with self.assertRaises(hubs.HubListError) as caught:
-            self.read(text)
-        self.assertIn(words, str(caught.exception))
-
-    def test_entries_with_defaults_unknown_keys_ignored(self):
-        self.assertEqual(
-            self.read(LIST),
-            [
-                self.hub("leiden", "Gemeente Leiden"),
-                self.hub("den-haag", "Gemeente Den Haag"),
-                self.hub("utrecht", "Gemeente Utrecht", active=False),
-            ],
-        )
-
-    def test_empty_list_is_no_hubs(self):
-        self.assertEqual(self.read(""), [])
-        self.assertEqual(self.read("municipalities: []"), [])
-
-    def test_name_defaults_to_slug(self):
-        self.assertEqual(
-            self.read("municipalities: [{slug: zeist}]"),
-            [self.hub("zeist", "zeist")],
-        )
-
-    def test_bad_slugs(self):
-        for slug in (
-            "Leiden",
-            "den_haag",
-            "-x",
-            "x-",
-            "a--b",
-            "apps",
-            "healthz",
-            "livez",
-            "oidc",
-            "",
-            "x" * 101,
-            "12 3",
-        ):
-            with self.subTest(slug=slug):
-                self.fails(
-                    f'municipalities: [{{slug: "{slug}"}}]', "not a usable hub slug"
-                )
-        self.fails("municipalities: [{name: x}]", '"slug" must be a text')
-
-    def test_schema_name_length(self):
-        self.fails(
-            f"municipalities: [{{slug: {'a' * 60}}}]", "too long for a schema name"
-        )
-
-    def test_twice(self):
-        self.fails("municipalities: [{slug: a}, {slug: a}]", "listed twice")
-
-    def test_shapes(self):
-        self.fails("[1, 2]", "expected a mapping")
-        self.fails("municipalities: {slug: a}", "must be a list")
-        self.fails("municipalities: [a]", "not a mapping")
-        self.fails('municipalities: [{slug: a, active: "no"}]', '"active" must be')
-        self.fails('municipalities: [{slug: a, name: ""}]', '"name" must be')
-        self.fails("municipalities: [{slug: a, name: 3}]", '"name" must be')
-        self.fails("municipalities: [{slug: a", "not valid YAML")
-
-    def test_parse_then_check(self):
-        from potj import hubs
-
-        parsed = hubs.parse_hub_list(
-            "municipalities: [{slug: A}, {slug: a}, {slug: a}]"
-        )
-        self.assertEqual([hub.slug for hub in parsed], ["A", "a", "a"])
-        with self.assertRaises(hubs.HubListError) as caught:
-            hubs.check_hub_list(parsed)
-        # Every problem, not only the first.
-        self.assertIn("entry 1: 'A' is not a usable hub slug", str(caught.exception))
-        self.assertIn("entry 3: 'a' is listed twice", str(caught.exception))
-        self.assertEqual(self.hub("den-haag", "x").schema, "org_den_haag")
-
-
-def _run(args, env=None, data_dir=None, input_code=None):
-    """``python -m django *args`` (or ``python -c input_code``) as an
-    installation would run it."""
+def _run(args, data_dir, env=None, stdin=None):
+    """``python -m django *args`` as an installation would run it."""
     full = {
         k: v
         for k, v in os.environ.items()
@@ -151,59 +51,148 @@ def _run(args, env=None, data_dir=None, input_code=None):
         PYTHONPATH=str(ROOT),
     )
     full.update(env or {})
-    command = (
-        [sys.executable, "-c", input_code]
-        if input_code
-        else [sys.executable, "-m", "django", *args]
-    )
     # The caller checks the return code.
     return subprocess.run(
-        command, env=full, capture_output=True, text=True, timeout=300, check=False
+        [sys.executable, "-m", "django", *args],
+        env=full,
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
     )
 
 
-@unittest.skipUnless(HAS_PROJECT, "the project dependencies are not installed")
-class NeedsSchemasTest(unittest.TestCase):
-    def test_potj_hubs_sync_needs_schemas(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = pathlib.Path(tmp) / "list.yaml"
-            path.write_text(LIST)
-            done = _run(
-                ["potj_hubs_sync", "--file", str(path)],
-                data_dir=tmp,
-                env={"KIK_TENANCY": "single"},
-            )
-        self.assertNotEqual(done.returncode, 0)
-        self.assertIn("KIK_TENANCY=schemas", done.stderr)
+# The list, read and checked ------------------------------------------------
 
 
-@unittest.skipUnless(HAS_PROJECT, "the project dependencies are not installed")
-class HubsCheckTest(unittest.TestCase):
-    """potj_hubs_check: no database, no KIK_TENANCY."""
-
-    def test_check(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            good = pathlib.Path(tmp) / "good.yaml"
-            good.write_text(LIST)
-            bad = pathlib.Path(tmp) / "bad.yaml"
-            bad.write_text("municipalities: [{slug: a}, {slug: a}]")
-            done = _run(["potj_hubs_check", str(good)], data_dir=tmp)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertIn("3 municipalities, all usable", done.stdout)
-            done = _run(["potj_hubs_check", str(good), str(bad)], data_dir=tmp)
-        self.assertEqual(done.returncode, 1)
-        self.assertIn("'a' is listed twice", done.stderr)
+def test_entries_with_defaults_unknown_keys_ignored():
+    assert hubs.read_hub_list(LIST) == [
+        hubs.HubConfig("leiden", "Gemeente Leiden"),
+        hubs.HubConfig("den-haag", "Gemeente Den Haag"),
+        hubs.HubConfig("utrecht", "Gemeente Utrecht", active=False),
+    ]
 
 
-@unittest.skipUnless(HAS_POSTGRES, "set KIK_TEST_DATABASE_HOST to run against Postgres")
-class HubsSyncPostgresTest(unittest.TestCase):
-    """potj_hubs_sync in a database of its own, with two roles to grant to."""
+@pytest.mark.parametrize("text", ["", "municipalities: []"])
+def test_empty_list_is_no_hubs(text):
+    assert hubs.read_hub_list(text) == []
 
-    def setUp(self):
+
+def test_name_defaults_to_slug():
+    assert hubs.read_hub_list("municipalities: [{slug: zeist}]") == [
+        hubs.HubConfig("zeist", "zeist")
+    ]
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        "Leiden",
+        "den_haag",
+        "-x",
+        "x-",
+        "a--b",
+        "apps",
+        "healthz",
+        "livez",
+        "oidc",
+        "",
+        "x" * 101,
+        "12 3",
+    ],
+)
+def test_bad_slug(slug):
+    with pytest.raises(hubs.HubListError, match="not a usable hub slug"):
+        hubs.read_hub_list(f'municipalities: [{{slug: "{slug}"}}]')
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        (f"municipalities: [{{slug: {'a' * 60}}}]", "too long for a schema name"),
+        ("municipalities: [{slug: a}, {slug: a}]", "listed twice"),
+        ("[1, 2]", "expected a mapping"),
+        ("municipalities: {slug: a}", "must be a list"),
+        ("municipalities: [a]", "not a mapping"),
+        ("municipalities: [{name: x}]", '"slug" must be a text'),
+        ('municipalities: [{slug: a, active: "no"}]', '"active" must be'),
+        ('municipalities: [{slug: a, name: ""}]', '"name" must be'),
+        ("municipalities: [{slug: a, name: 3}]", '"name" must be'),
+        ("municipalities: [{slug: a", "not valid YAML"),
+    ],
+)
+def test_bad_list(text, words):
+    with pytest.raises(hubs.HubListError) as caught:
+        hubs.read_hub_list(text)
+    assert words in str(caught.value)
+
+
+def test_parse_then_check():
+    parsed = hubs.parse_hub_list("municipalities: [{slug: A}, {slug: a}, {slug: a}]")
+    assert [hub.slug for hub in parsed] == ["A", "a", "a"]
+    with pytest.raises(hubs.HubListError) as caught:
+        hubs.check_hub_list(parsed)
+    # Every problem, not only the first.
+    assert "entry 1: 'A' is not a usable hub slug" in str(caught.value)
+    assert "entry 3: 'a' is listed twice" in str(caught.value)
+
+
+def test_schema_name():
+    assert hubs.HubConfig("den-haag", "x").schema == "org_den_haag"
+
+
+# The commands, without a database -------------------------------------------
+
+
+@pytest.fixture
+def lists(tmp_path):
+    (tmp_path / "good.yaml").write_text(LIST)
+    (tmp_path / "bad.yaml").write_text("municipalities: [{slug: a}, {slug: a}]")
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("args", "stdin", "code", "output"),
+    [
+        (["good.yaml"], None, 0, "good.yaml: 3 municipalities, all usable"),
+        (["good.yaml", "bad.yaml"], None, 1, "bad.yaml: entry 2: 'a' is listed twice"),
+        (["missing.yaml"], None, 1, "missing.yaml: cannot read"),
+        ([], LIST, 0, "<stdin>: 3 municipalities, all usable"),
+        (["-"], "municipalities: [{slug: A}]", 1, "<stdin>: entry 1: 'A'"),
+    ],
+)
+def test_potj_hubs_check(lists, args, stdin, code, output):
+    done = _run(
+        ["potj_hubs_check", *(arg if arg == "-" else str(lists / arg) for arg in args)],
+        data_dir=lists,
+        stdin=stdin,
+    )
+    assert done.returncode == code, done.stdout + done.stderr
+    assert output in done.stdout + done.stderr
+
+
+def test_potj_hubs_sync_needs_schemas(lists):
+    done = _run(
+        ["potj_hubs_sync", "--file", str(lists / "good.yaml")],
+        data_dir=lists,
+        env={"KIK_TENANCY": "single"},
+    )
+    assert done.returncode != 0
+    assert "KIK_TENANCY=schemas" in done.stderr
+
+
+# potj_hubs_sync against Postgres ---------------------------------------------
+
+
+class Installation:
+    """An installation in a database of its own, with two roles to grant
+    to."""
+
+    def __init__(self, directory):
         import psycopg
 
-        self.tmp = tempfile.TemporaryDirectory()
-        self.dir = pathlib.Path(self.tmp.name)
+        self.dir = directory
         self.name = "kik_sync_" + uuid.uuid4().hex[:10]
         self.roles = [self.name + "_app", self.name + " mcp"]
         self.server = {
@@ -224,20 +213,21 @@ class HubsSyncPostgresTest(unittest.TestCase):
             "KIK_DATABASE_USER": self.server["user"],
             "KIK_DATABASE_PASSWORD": self.server["password"],
         }
-        self.manage("migrate", "-v0")
 
-    def tearDown(self):
+    def drop(self):
         import psycopg
 
         with psycopg.connect(dbname="postgres", autocommit=True, **self.server) as conn:
             conn.execute(f'DROP DATABASE IF EXISTS "{self.name}" WITH (FORCE)')
             for role in self.roles:
                 conn.execute(f'DROP ROLE IF EXISTS "{role}"')
-        self.tmp.cleanup()
+
+    def run(self, *args):
+        return _run(args, env=self.env, data_dir=self.dir)
 
     def manage(self, *args):
-        done = _run(args, env=self.env, data_dir=self.dir)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        done = self.run(*args)
+        assert done.returncode == 0, done.stdout + done.stderr
         return done.stdout
 
     def sync(self, text, *extra):
@@ -266,70 +256,67 @@ class HubsSyncPostgresTest(unittest.TestCase):
             )
         }
 
-    def test_sync(self):
-        out = self.sync(LIST, "--grant-usage-to", ",".join(self.roles))
-        self.assertIn("Made the hub leiden.", out)
-        self.assertEqual(
-            self.hubs(),
-            [
-                ("den-haag", "Gemeente Den Haag", True),
-                ("leiden", "Gemeente Leiden", True),
-                ("utrecht", "Gemeente Utrecht", False),
-            ],
-        )
-        # Every listed hub's schema, migrated - the inactive one's too.
-        self.assertEqual(
-            self.hub_schemas(), {"org_den_haag", "org_leiden", "org_utrecht"}
-        )
-        for schema in ("public", "org_den_haag", "org_leiden", "org_utrecht"):
-            for role in self.roles:
-                self.assertEqual(
-                    self.query(
-                        "SELECT has_schema_privilege(%s, %s, 'USAGE')", [role, schema]
-                    ),
-                    [(True,)],
-                    (schema, role),
-                )
 
-        # Again: nothing changes.
-        before = self.query("SELECT id, slug FROM kik_people_hub ORDER BY id")
-        out = self.sync(LIST)
-        self.assertNotIn("Made the hub", out)
-        self.assertNotIn("Updated", out)
-        self.assertEqual(
-            self.query("SELECT id, slug FROM kik_people_hub ORDER BY id"), before
-        )
-
-        # Renamed, switched on, one left out: deactivated, its schema kept.
-        out = self.sync("""
-            municipalities:
-              - {slug: leiden, name: Leiden}
-              - {slug: utrecht, name: Gemeente Utrecht, active: true}
-        """)
-        self.assertIn("Deactivated the hub den-haag", out)
-        self.assertEqual(
-            self.hubs(),
-            [
-                ("den-haag", "Gemeente Den Haag", False),
-                ("leiden", "Leiden", True),
-                ("utrecht", "Gemeente Utrecht", True),
-            ],
-        )
-        self.assertEqual(
-            self.hub_schemas(), {"org_den_haag", "org_leiden", "org_utrecht"}
-        )
-
-    def test_a_bad_list_changes_nothing(self):
-        (self.dir / "list.yaml").write_text("municipalities: [{slug: a}, {slug: A}]")
-        done = _run(
-            ["potj_hubs_sync", "--file", str(self.dir / "list.yaml")],
-            env=self.env,
-            data_dir=self.dir,
-        )
-        self.assertNotEqual(done.returncode, 0)
-        self.assertIn("'A' is not a usable hub slug", done.stderr)
-        self.assertEqual(self.hubs(), [])
+@pytest.fixture
+def installation(tmp_path):
+    if not os.environ.get("KIK_TEST_DATABASE_HOST"):
+        pytest.skip("set KIK_TEST_DATABASE_HOST to run against Postgres")
+    pytest.importorskip("psycopg")
+    found = Installation(tmp_path)
+    try:
+        found.manage("migrate", "-v0")
+        yield found
+    finally:
+        found.drop()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_sync(installation):
+    out = installation.sync(LIST, "--grant-usage-to", ",".join(installation.roles))
+    assert "Made the hub leiden." in out
+    assert installation.hubs() == [
+        ("den-haag", "Gemeente Den Haag", True),
+        ("leiden", "Gemeente Leiden", True),
+        ("utrecht", "Gemeente Utrecht", False),
+    ]
+    # Every listed hub's schema, migrated - the inactive one's too.
+    assert installation.hub_schemas() == {"org_den_haag", "org_leiden", "org_utrecht"}
+    for schema in ("public", "org_den_haag", "org_leiden", "org_utrecht"):
+        for role in installation.roles:
+            assert installation.query(
+                "SELECT has_schema_privilege(%s, %s, 'USAGE')", [role, schema]
+            ) == [(True,)], (schema, role)
+
+    # Again: nothing changes.
+    before = installation.query("SELECT id, slug FROM kik_people_hub ORDER BY id")
+    out = installation.sync(LIST)
+    assert "Made the hub" not in out
+    assert "Updated" not in out
+    assert (
+        installation.query("SELECT id, slug FROM kik_people_hub ORDER BY id") == before
+    )
+
+    # Renamed, switched on, one left out: deactivated, its schema kept.
+    out = installation.sync("""
+        municipalities:
+          - {slug: leiden, name: Leiden}
+          - {slug: utrecht, name: Gemeente Utrecht, active: true}
+    """)
+    assert "Deactivated the hub den-haag" in out
+    assert installation.hubs() == [
+        ("den-haag", "Gemeente Den Haag", False),
+        ("leiden", "Leiden", True),
+        ("utrecht", "Gemeente Utrecht", True),
+    ]
+    assert installation.hub_schemas() == {"org_den_haag", "org_leiden", "org_utrecht"}
+
+
+def test_a_bad_list_changes_nothing(installation):
+    (installation.dir / "list.yaml").write_text(
+        "municipalities: [{slug: a}, {slug: A}]"
+    )
+    done = installation.run(
+        "potj_hubs_sync", "--file", str(installation.dir / "list.yaml")
+    )
+    assert done.returncode != 0
+    assert "'A' is not a usable hub slug" in done.stderr
+    assert installation.hubs() == []

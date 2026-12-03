@@ -89,6 +89,11 @@ The entrypoint knows these commands besides `setup` (compose) and `web`:
   `collectstatic`.
 - `wait-migrations`: runs `migrate --check` every 5 seconds until it
   succeeds, then exits 0 (for an init container).
+- `check-municipalities [FILE...]`: checks municipality lists without
+  applying them (`potj_hubs_check`), as `potj_hubs_sync` would before it
+  changes anything; without a file it reads standard input. It needs no
+  database or secret key, so CI can run
+  `docker run --rm -i potj/server check-municipalities < municipalities.yaml`.
 - anything else: `django-admin` with those arguments.
 
 `KIK_OIDC_CREATE_HUBS=no` stops a sign-in from creating a hub: hubs then come
@@ -96,14 +101,6 @@ only from the municipality list (`potj_hubs_sync`, in this project:
 [`potj/hubs.py`](potj/hubs.py)). Probes: `GET /livez` is liveness (the process
 answers; no host check, sign-in or database), `GET /healthz` is readiness
 (it queries the database).
-
-To check a municipality list without applying it (in CI, say), run
-`potj_hubs_check FILE...`. It needs no database or secret key:
-
-```sh
-docker run --rm -e KIK_DEBUG=1 -v "$PWD/municipalities.yaml:/m.yaml:ro" \
-    potj/server potj_hubs_check /m.yaml
-```
 
 ## Checks
 

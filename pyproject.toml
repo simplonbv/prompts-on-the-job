@@ -13,6 +13,12 @@ dependencies = [
     "PyYAML>=6",
 ]
 
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.uv]
 exclude-newer = "7 days"
 # kik-oidc pins its own (older) kik-os rev; use the one from the sources
