@@ -81,6 +81,11 @@ repository provides the two images, built from
 - target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
   static files under `/assets/`; it writes only to `/tmp`.
 
+Every release publishes both images, for linux/amd64 and linux/arm64, as
+`ghcr.io/simplonbv/prompts-on-the-job/server` and
+`ghcr.io/simplonbv/prompts-on-the-job/assets`, tagged with the version
+(`0.2.0`), its major and minor version (`0.2`) and `latest`.
+
 The entrypoint knows these commands besides `setup` (compose) and `web`:
 
 - `k8s-setup`: `migrate`; then `potj_hubs_sync --file
@@ -93,7 +98,8 @@ The entrypoint knows these commands besides `setup` (compose) and `web`:
   applying them (`potj_hubs_check`), as `potj_hubs_sync` would before it
   changes anything; without a file it reads standard input. It needs no
   database or secret key, so CI can run
-  `docker run --rm -i potj/server check-municipalities < municipalities.yaml`.
+  `docker run --rm -i ghcr.io/simplonbv/prompts-on-the-job/server
+  check-municipalities < municipalities.yaml`.
 - anything else: `django-admin` with those arguments.
 
 `KIK_OIDC_CREATE_HUBS=no` stops a sign-in from creating a hub: hubs then come
@@ -110,9 +116,19 @@ first. Use `prek install` to run the checks on commit.
 
 GitHub Actions lints every pull request. For same-repository pull requests
 (excluding Dependabot), it also builds both images and verifies that the test
-administrator can sign in through Compose. Set the `PRIVATE_DEPS_TOKEN`
-repository Actions secret to a token that can read the three private upstream
-repositories. The workflow uses a disposable `.env`, not your local one.
+administrator can sign in through Compose. The workflow uses a disposable
+`.env`, not your local one. Set the `PRIVATE_DEPS_TOKEN` repository Actions
+secret to a token that can read the three private upstream repositories; the
+release workflow needs it too, to build the published images.
+
+## Releases
+
+Releases are made by [release-please](https://github.com/googleapis/release-please):
+it keeps a release pull request open with the next version and the changelog,
+drawn from the conventional commit messages on `main`. Merging that pull
+request tags the release and publishes the images. Pull request titles must
+follow [Conventional Commits](https://www.conventionalcommits.org/); a check
+enforces this.
 
 ## Upgrade
 
