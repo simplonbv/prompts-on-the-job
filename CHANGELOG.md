@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.0...v0.2.1) (2026-12-03)
+
+
+### Documentation
+
+* add AGENTS.md and document the published images ([#24](https://github.com/simplonbv/prompts-on-the-job/issues/24)) ([e5c8eea](https://github.com/simplonbv/prompts-on-the-job/commit/e5c8eea67a9cdfd6b3b3200f752c10c9a5af0327))
+
 ## [0.2.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 
