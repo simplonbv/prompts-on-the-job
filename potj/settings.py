@@ -5,6 +5,21 @@ import os
 from kik_os.project.settings import *
 
 ROOT_URLCONF = "potj.urls"
+
+# This project as an app of its own: its management commands (potj_hubs_sync).
+INSTALLED_APPS.append("potj")
+
+# The built stylesheet (build_styles) in a folder of its own, such as one in
+# the image, instead of the data volume: the image sets KIK_STYLES_DIR, so a
+# server with a read-only root file system writes nothing but its media.
+if _styles_dir := os.environ.get("KIK_STYLES_DIR", "").strip():
+    os.makedirs(_styles_dir, exist_ok=True)
+    STATICFILES_DIRS = [
+        (prefix, _styles_dir if path == KIK_OS_STYLES["ROOT"] else path)
+        for prefix, path in STATICFILES_DIRS
+    ]
+    KIK_OS_STYLES = {**KIK_OS_STYLES, "ROOT": _styles_dir}
+
 OIDC_REQUIRED = os.environ.get("KIK_REQUIRE_OIDC", "").strip().lower() in (
     "1",
     "true",
@@ -12,6 +27,17 @@ OIDC_REQUIRED = os.environ.get("KIK_REQUIRE_OIDC", "").strip().lower() in (
     "on",
 )
 OIDC_HTTP_TIMEOUT = 10
+# Whether a sign-in may create the hub of an organisation it does not know
+# (kik_oidc). Off where hubs come only from the municipality list
+# (potj_hubs_sync, the Kubernetes setup Job).
+OIDC_CREATE_HUBS = os.environ.get(
+    "KIK_OIDC_CREATE_HUBS", "yes"
+).strip().lower() not in (
+    "0",
+    "false",
+    "no",
+    "off",
+)
 KIK_OS_SECRET_KEY = os.environ.get("KIK_OS_SECRET_KEY", "")
 if OIDC_REQUIRED and not KIK_OS_SECRET_KEY and not os.environ.get("KIK_OS_SECRET_BOX"):
     from django.core.exceptions import ImproperlyConfigured
@@ -22,7 +48,8 @@ if OIDC_REQUIRED:
     from kik_os.project.settings import _env
 
     INSTALLED_APPS.append("kik_oidc")
-    KIK_EXTRA_OPEN_PATHS = ("/oidc",)
+    # Add to, never replace, what Kik-OS opens (its OPEN list has /healthz).
+    KIK_EXTRA_OPEN_PATHS = (*KIK_EXTRA_OPEN_PATHS, "/oidc")
     KIK_CENTRAL_PATHS = ("/oidc/", "/logout/")
     issuer = _env("OIDC_ISSUER")
     OIDC_RP_SCOPES = _env("OIDC_SCOPES", "openid email profile")
