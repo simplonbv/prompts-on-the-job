@@ -19,7 +19,7 @@ Copilot. This architecture design record documents the chosen architecture.
 MCP is implemented as a separate service. The data is shared with Kik-OS; MCP
 has read-only access to the PostgreSQL instance used by Kik-OS (or a replica).
 For authentication MCP will use the same Keycloak instance (also see [001 IDM
-architecture](./001-idm-architecture.md)). 
+architecture](./001-idm-architecture.md)).
 
 ```mermaid
 flowchart TD
@@ -48,7 +48,7 @@ Using a shared database results in tight coupling between the MCP service and
 Kik-OS. Changes in the database schema need to be made reflect in both services
 and deployed in sync.
 
-## Rejected alternaives
+## Rejected alternatives
 
 ### MCP service inside Kik-OS
 
@@ -59,4 +59,3 @@ project and has not yet had a release.
 
 Having MCP in the Kik-OS also makes it harder to scale separately. This can
 be problematic since MCP is expected to have significantly more users.
-

@@ -6,7 +6,7 @@ For Prompt on the Job use of Oauth2 is mandatory for all users. This
 architecture design record describes the required Identity Management (IdM)
 configuration.
 
-# Requirements
+## Requirements
 
 - *Must* allow users to use their existing work account.
 - *Must* allow a municipality must be able to configure roles for its own users.
@@ -14,7 +14,7 @@ configuration.
   Registration](https://oauth.net/2/dynamic-client-registration/) (DCR) to allow
   users to setup new agents and use the MCP server.
 
-# Assumptions
+## Assumptions
 
 - Every municipality has its own identity management system. These system
   support OAuth2 Identity Management (IdM)
@@ -23,7 +23,7 @@ configuration.
   only be done by system administrators.
 - Not all municipal IdM servers support DCR.
 
-# IdM configuration
+## IdM configuration
 
 We will deploy a single Keycloak instance and link Kik-OS to that. In Keycloak a
 separate realm is configured for each municipality to allow users from that
@@ -55,7 +55,7 @@ implementation which will reduce the implementation and maintenance effort. It
 also guarantees DCR is supported for all users and keeps authentication
 complexity out of Kik-OS.
 
-# Role / permission management
+## Role / permission management
 
 User roles are configured in Kik-OS, not via OAuth claims. This allows us to provide
 a rich experience for role management directly in Kik-OS without requiring coordination
