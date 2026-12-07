@@ -7,7 +7,9 @@
 #   docker build -f container/embeddings/Containerfile container/embeddings
 #
 # The model must be the one kik-prompts asks for (prompts/embeddings.py,
-# MODEL). TEI has an image per architecture.
+# MODEL), and SERVED_MODEL_NAME its name: kik-prompts refuses any other. To
+# change it: potj-deploy, docs/runbooks/change-embedding-model.md. TEI has an
+# image per architecture.
 
 # hadolint ignore=DL3029
 FROM --platform=linux/amd64 ghcr.io/huggingface/text-embeddings-inference:cpu-1.10 AS tei-amd64
@@ -35,6 +37,7 @@ ADD --chmod=555 \
     ${MODEL}/tokenizer_config.json \
     /model/
 ENV MODEL_ID=/model \
+    SERVED_MODEL_NAME=clips/e5-small-trm-nl \
     PORT=8080 \
     AUTO_TRUNCATE=true
 USER 65534:65534
