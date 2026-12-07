@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1.7
+# SPDX-License-Identifier: EUPL-1.2
+#
+# The server behind the prompt search: Text Embeddings Inference (TEI) on
+# 8080, with its model in the image, so it downloads nothing at start.
+#
+#   docker build -f container/embeddings/Containerfile container/embeddings
+#
+# The model must be the one kik-prompts asks for (prompts/embeddings.py,
+# MODEL). TEI has an image per architecture.
+
+# hadolint ignore=DL3029
+FROM --platform=linux/amd64 ghcr.io/huggingface/text-embeddings-inference:cpu-1.10 AS tei-amd64
+# hadolint ignore=DL3029
+FROM --platform=linux/arm64 ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-1.10 AS tei-arm64
+
+# hadolint ignore=DL3006
+FROM tei-${TARGETARCH} AS embeddings
+ARG MODEL=https://huggingface.co/clips/e5-small-trm-nl/resolve/0243664a6c5e12eef854b091eb283e51833c3e9f
+# 555: the mode is also that of the folders this makes.
+# DL3020: these are URLs, which hadolint does not see through ${MODEL}.
+# hadolint ignore=DL3020
+ADD --chmod=555 --checksum=sha256:13d1993d733b1d2ab9c3ef3c7ea237ea47293d0365dff0e25fd7c321434220a0 \
+    ${MODEL}/model.safetensors /model/
+# hadolint ignore=DL3020
+ADD --chmod=555 ${MODEL}/1_Pooling/config.json /model/1_Pooling/
+# hadolint ignore=DL3020
+ADD --chmod=555 \
+    ${MODEL}/config.json \
+    ${MODEL}/config_sentence_transformers.json \
+    ${MODEL}/modules.json \
+    ${MODEL}/sentence_bert_config.json \
+    ${MODEL}/special_tokens_map.json \
+    ${MODEL}/tokenizer.json \
+    ${MODEL}/tokenizer_config.json \
+    /model/
+ENV MODEL_ID=/model \
+    PORT=8080 \
+    AUTO_TRUNCATE=true
+USER 65534:65534
+EXPOSE 8080

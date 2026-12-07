@@ -20,6 +20,10 @@ if _styles_dir := os.environ.get("KIK_STYLES_DIR", "").strip():
     ]
     KIK_OS_STYLES = {**KIK_OS_STYLES, "ROOT": _styles_dir}
 
+# The Text Embeddings Inference server behind the prompt search (kik-prompts,
+# prompts/embeddings.py). Empty: a search looks at the words only.
+PROMPTS_EMBEDDING_URL = os.environ.get("PROMPTS_EMBEDDING_URL", "").strip()
+
 OIDC_REQUIRED = os.environ.get("KIK_REQUIRE_OIDC", "").strip().lower() in (
     "1",
     "true",
