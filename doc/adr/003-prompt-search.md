@@ -106,6 +106,15 @@ we considered. Higher is better.
 
 The larger models score slightly better, but need far more resources.
 
+We may want to switch to another model later. Embeddings from different models
+can not be compared, so every embedding is stored together with the name of its
+model. A search only uses embeddings from the current model. After a switch,
+prompts with an old embedding can only be found with the substring search until
+`update_embeddings --only-missing` has replaced it.
+
+The model is not a setting: the text prefixes and the maximum distance depend on
+the model, and must be changed at the same time.
+
 ### Embedding service
 
 The model runs in a separate service, using [Text Embeddings
