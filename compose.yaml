@@ -125,6 +125,16 @@ services:
       setup: {condition: service_completed_successfully}
       embeddings: {condition: service_healthy}
 
+  # The sample prompts that are missing, in the hub and for every municipality.
+  # Nothing waits for this.
+  seed:
+    <<: *app
+    command: potj_seed_prompts
+    restart: "no"
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      embeddings: {condition: service_healthy}
+
 
 secrets:
   github_token:

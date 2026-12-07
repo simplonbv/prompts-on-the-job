@@ -47,6 +47,12 @@ database, makes the hub (`KIK_HUB_NAME`), makes
 `KIK_ADMIN_EMAIL` its administrator with `KIK_ADMIN_PASSWORD`, and adds the
 language model from `KIK_LLM_*`. Every later start changes none of that.
 
+The `seed` service adds fifty sample prompts
+([`potj/sample_prompts.yaml`](potj/sample_prompts.yaml)): 25 in the hub
+`KIK_HUB_SLUG` and 25 shared with every municipality, owned by
+`KIK_ADMIN_EMAIL`. It runs on every `up` and only adds the ones that are
+missing: edited prompts stay as they are, deleted ones come back.
+
 With OIDC enabled (`KIK_REQUIRE_OIDC=yes`), register
 `<origin>/oidc/callback` and `<origin>/oidc/logged-out` with the identity
 provider, and provision a stable `KIK_OS_SECRET_KEY` for encrypted credentials.
