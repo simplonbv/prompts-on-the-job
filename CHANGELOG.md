@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.2...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* search prompts by words and meaning ([#31](https://github.com/simplonbv/prompts-on-the-job/issues/31)) ([bb59a4f](https://github.com/simplonbv/prompts-on-the-job/commit/bb59a4f9ddff06b1e91728bfcc779e2983baec53))
+* seed sample prompts from Compose ([#32](https://github.com/simplonbv/prompts-on-the-job/issues/32)) ([7f396cd](https://github.com/simplonbv/prompts-on-the-job/commit/7f396cd9513ab8d640757b5dce68bc3a03e608fe))
+
 ## [0.2.2](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.1...v0.2.2) (2026-12-03)
 
 
