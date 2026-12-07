@@ -25,8 +25,9 @@ Which version of each goes in is pinned in [`pyproject.toml`](pyproject.toml).
   (`entrypoint.sh`: migrate, build the stylesheet, gather the static files,
   make the hub, its administrator and the language model; `k8s-setup` and
   `wait-migrations` for Kubernetes) and the nginx assets image.
-- [`compose.yaml`](compose.yaml) — one installation: Postgres, Redis, the app
-  (one daphne process for HTTP and the assistant's sockets), nginx and traefik.
+- [`compose.yaml`](compose.yaml) — one installation: Postgres with pgvector,
+  Redis, the app (one daphne process for HTTP and the assistant's sockets), the
+  embeddings service behind the prompt search, nginx and traefik.
 - [`.env.example`](.env.example) — the settings: the host, the hub and its
   first administrator, the database, the language model, mail.
 
@@ -71,7 +72,7 @@ scope. Nothing else is fetched; Kikaron is not needed.
 
 The Helm charts, the municipality list and the local cluster setup live in
 [simplonbv/potj-deploy](https://github.com/simplonbv/potj-deploy). This
-repository provides the two images, built from
+repository provides three images. From
 [`container/Containerfile`](container/Containerfile):
 
 - target `server`: daphne on port 8000, as UID/GID 999, with
@@ -81,9 +82,15 @@ repository provides the two images, built from
 - target `assets`: unprivileged nginx on port 8080 (UID 101) serving the
   static files under `/assets/`; it writes only to `/tmp`.
 
-Every release publishes both images, for linux/amd64 only, as
-`ghcr.io/simplonbv/prompts-on-the-job/server` and
-`ghcr.io/simplonbv/prompts-on-the-job/assets`, tagged with the version
+From [`container/embeddings/`](container/embeddings/Containerfile), on its own:
+
+- `embeddings`: Text Embeddings Inference on port 8080 (UID 65534) with the
+  model of the prompt search in the image. It needs no internet access and no
+  volume.
+
+Every release publishes them, for linux/amd64 only, as
+`ghcr.io/simplonbv/prompts-on-the-job/server`, `…/assets` and
+`…/embeddings`, tagged with the version
 (`0.2.0`), its major and minor version (`0.2`) and `latest`.
 
 The entrypoint knows these commands besides `setup` (compose) and `web`:
@@ -101,6 +108,12 @@ The entrypoint knows these commands besides `setup` (compose) and `web`:
   `docker run --rm -i ghcr.io/simplonbv/prompts-on-the-job/server
   check-municipalities < municipalities.yaml`.
 - anything else: `django-admin` with those arguments.
+
+The prompt search needs the `vector` extension (pgvector) in the database; a
+superuser must create it before the first migration. `PROMPTS_EMBEDDING_URL`
+is the address of the `embeddings` image; without it a search looks at the
+words only. Run `update_embeddings --only-missing` after a deployment and
+regularly after that.
 
 `KIK_OIDC_CREATE_HUBS=no` stops a sign-in from creating a hub: hubs then come
 only from the municipality list (`potj_hubs_sync`, in this project:

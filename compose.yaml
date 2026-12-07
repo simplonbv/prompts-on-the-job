@@ -17,6 +17,7 @@ x-app: &app
   environment:
     KIK_DATABASE_HOST: db
     KIK_REDIS_URL: redis://redis:6379/0
+    PROMPTS_EMBEDDING_URL: http://embeddings:8080
   depends_on:
     db: {condition: service_healthy}
     redis: {condition: service_healthy}
@@ -41,7 +42,8 @@ services:
       - /run/docker.sock:/var/run/docker.sock
 
   db:
-    image: docker.io/library/postgres:19
+    # Postgres with pgvector, which the prompt search needs.
+    image: docker.io/pgvector/pgvector:0.8.7-pg19-trixie
     environment:
       POSTGRES_DB: ${KIK_DATABASE_NAME}
       POSTGRES_USER: ${KIK_DATABASE_USER}
@@ -62,6 +64,21 @@ services:
       test: ["CMD-SHELL", "redis-cli pong"]
       interval: 5s
       retries: 5
+
+  # The vectors prompts are searched by. While it is down, a search looks at
+  # the words only.
+  embeddings:
+    image: prompts-on-the-job:embeddings
+    build:
+      context: container/embeddings
+      dockerfile: Containerfile
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=false"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 5s
+      retries: 60
 
   assets:
     image: prompts-on-the-job:assets
@@ -97,6 +114,16 @@ services:
       setup: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
       db: {condition: service_healthy}
+
+  # Prompts without a vector: from before the search had them, or saved while
+  # the embeddings service was down. Nothing waits for this.
+  update-embeddings:
+    <<: *app
+    command: update_embeddings --only-missing
+    restart: "no"
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      embeddings: {condition: service_healthy}
 
 
 secrets:
