@@ -28,12 +28,21 @@ export KIK_HOSTS="${HOST}"
 export PYTHONPATH="/srv${PYTHONPATH:+:$PYTHONPATH}"
 export KIK_CSRF_ORIGINS="${ORIGIN:-https://$HOST}"
 
+tag_names() {
+    # Name every Prompts tag in every language it lacks (the model writes
+    # them; a tag made while no model answered has only its own). Only the
+    # missing ones, so after the first run it is quick; it never fails the
+    # setup and gives up after five minutes.
+    timeout 300 $M prompts_tags || echo "prompts_tags did not finish; tags keep the names they have." >&2
+}
+
 setup() {
     $M migrate --noinput
     # Hand the static files to nginx (the shared volume), refreshed on every
     # start so an upgraded image never serves the previous version's files.
     $M collectstatic --noinput --clear -v 0
     $M kik_setup
+    tag_names
 }
 
 k8s_setup() {
@@ -45,6 +54,7 @@ k8s_setup() {
         echo "KIK_MUNICIPALITIES_FILE is not set: not syncing the hubs." >&2
     fi
     $M kik_setup
+    tag_names
 }
 
 wait_migrations() {
