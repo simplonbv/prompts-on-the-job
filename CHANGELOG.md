@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.6.0...v0.7.0) (2026-12-08)
+
+
+### Features
+
+* kik-os 0.47.7, patterns 0.3.99, kik-prompts 95c9934 ([#43](https://github.com/simplonbv/prompts-on-the-job/issues/43)) ([db1d476](https://github.com/simplonbv/prompts-on-the-job/commit/db1d476978180479a1f8ee46d086061586cd8469))
+
+
+### Bug Fixes
+
+* kik-os 0.47.14, patterns 0.3.100, kik-prompts with categories, tags nav, editable title and the coach's property rule ([#45](https://github.com/simplonbv/prompts-on-the-job/issues/45)) ([bfd7148](https://github.com/simplonbv/prompts-on-the-job/commit/bfd7148bb515f221a36ddc63507088781a61ce1f))
+
 ## [0.6.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.5.0...v0.6.0) (2026-12-08)
 
 
