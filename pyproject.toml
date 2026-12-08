@@ -25,13 +25,13 @@ exclude-newer-package = { "kik-os" = "1 minute", "kik-prompts" = "1 minute", "ki
 # kik-oidc pins its own (older) kik-os rev; use the one from the sources
 # below for everything. Keep this in step with the kik-os rev.
 override-dependencies = [
-    "kik-os[django,project] @ git+https://github.com/cornae/kik-os.git@5b45ba22b96caf822bbcf49ce75bc9050919b745",
+    "kik-os[django,project] @ git+https://github.com/cornae/kik-os.git@v0.47.44",
 ]
 
 [tool.uv.sources]
-kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "5b45ba22b96caf822bbcf49ce75bc9050919b745" }
-patterns = { git = "https://github.com/cornae/patterns.git", rev = "v0.3.100" }
-kik-prompts = { git = "https://github.com/cornae/kik-prompts.git", rev = "3a2b6f7478f73f1db4d5a1a13fc5cd218f403aa2" }
+kik-os = { git = "https://github.com/cornae/kik-os.git", rev = "v0.47.44" }
+patterns = { git = "https://github.com/cornae/patterns.git", rev = "v0.3.102" }
+kik-prompts = { git = "https://github.com/cornae/kik-prompts.git", rev = "e4547f01bfa531f68dff9a995984c02db19baa78" }
 
 #kik-os = { path = "../kik-os", editable = true }
 #kik-prompts = { path = "../kik-prompts", editable = true }
