@@ -17,7 +17,7 @@ kik-prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 
 [manifest]
-overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.26" }]
+overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=5b45ba22b96caf822bbcf49ce75bc9050919b745" }]
 
 [[package]]
 name = "asgiref"
@@ -531,8 +531,8 @@ wheels = [
 
 [[package]]
 name = "kik-os"
-version = "0.47.26"
-source = { git = "https://github.com/cornae/kik-os.git?rev=v0.47.26#454182cd696ef40ce3576c0f5e0689fe134ba525" }
+version = "0.47.32"
+source = { git = "https://github.com/cornae/kik-os.git?rev=5b45ba22b96caf822bbcf49ce75bc9050919b745#5b45ba22b96caf822bbcf49ce75bc9050919b745" }
 
 [package.optional-dependencies]
 django = [
@@ -563,7 +563,7 @@ project = [
 [[package]]
 name = "kik-prompts"
 version = "0.1.0"
-source = { git = "https://github.com/cornae/kik-prompts.git?rev=d3534a1ce8390a4ee0317c3bd8237b43003bd165#d3534a1ce8390a4ee0317c3bd8237b43003bd165" }
+source = { git = "https://github.com/cornae/kik-prompts.git?rev=3a2b6f7478f73f1db4d5a1a13fc5cd218f403aa2#3a2b6f7478f73f1db4d5a1a13fc5cd218f403aa2" }
 dependencies = [
     { name = "kik-os", extra = ["django", "project"] },
     { name = "pgvector" },
@@ -782,8 +782,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "kik-oidc", specifier = "==0.3.0" },
-    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.26" },
-    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=d3534a1ce8390a4ee0317c3bd8237b43003bd165" },
+    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=5b45ba22b96caf822bbcf49ce75bc9050919b745" },
+    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=3a2b6f7478f73f1db4d5a1a13fc5cd218f403aa2" },
     { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.100" },
     { name = "pyyaml", specifier = ">=6" },
 ]
