@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.7.0...v0.8.0) (2026-12-08)
+
+
+### Features
+
+* setup names every Prompts tag in every language it lacks (prompts_tags) ([#48](https://github.com/simplonbv/prompts-on-the-job/issues/48)) ([d562824](https://github.com/simplonbv/prompts-on-the-job/commit/d562824dc9f027ddf161c4550f7edb2dbe1d88ef))
+* update to latest kik-prompts ([#54](https://github.com/simplonbv/prompts-on-the-job/issues/54)) ([b6a8ec8](https://github.com/simplonbv/prompts-on-the-job/commit/b6a8ec8da92e706c16c1841056a7dfd8bcd4c763))
+
+
+### Bug Fixes
+
+* kik-os 0.47.16 and kik-prompts - the visibility hint after Save and close, the maintenance page ([#49](https://github.com/simplonbv/prompts-on-the-job/issues/49)) ([5baf8e0](https://github.com/simplonbv/prompts-on-the-job/commit/5baf8e01571f4dc3c471be894237c55eb576221d))
+* kik-os 0.47.19 and kik-prompts - a friendlier visibility hint, the hub's name in the toggle, no margin under the prompt field ([#50](https://github.com/simplonbv/prompts-on-the-job/issues/50)) ([173e04b](https://github.com/simplonbv/prompts-on-the-job/commit/173e04b89b369fcaf7f6ea6eaf17ffcf8788fa09))
+* kik-os 0.47.21 and kik-prompts - the hint says 'deze prompt', the prompt's bar with the house star ([#51](https://github.com/simplonbv/prompts-on-the-job/issues/51)) ([ab5713c](https://github.com/simplonbv/prompts-on-the-job/commit/ab5713c3e2e5c6e2f5b59bfcb75476fce96a8fc0))
+* kik-os 0.47.26 and kik-prompts - an active toolbar control on a Prompts strip bar reads as on ([#52](https://github.com/simplonbv/prompts-on-the-job/issues/52)) ([9466064](https://github.com/simplonbv/prompts-on-the-job/commit/9466064c5ce1d9b41aeb73aecaa64ea35bc21633))
+* kik-os 0.47.32 and kik-prompts - the prompt field at 1rem on both sides; pins match the box ([#53](https://github.com/simplonbv/prompts-on-the-job/issues/53)) ([3f69551](https://github.com/simplonbv/prompts-on-the-job/commit/3f69551f08d61587786a2c24b5e08563168b675b))
+* kik-prompts - the edit screen's Save is Save and close ([#46](https://github.com/simplonbv/prompts-on-the-job/issues/46)) ([81bc09d](https://github.com/simplonbv/prompts-on-the-job/commit/81bc09d57f6b675d6c817d08ddfebf510bf6cbcd))
+
 ## [0.7.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.6.0...v0.7.0) (2026-12-08)
 
 
