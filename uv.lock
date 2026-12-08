@@ -17,7 +17,7 @@ kik-prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 
 [manifest]
-overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.7" }]
+overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.14" }]
 
 [[package]]
 name = "asgiref"
@@ -531,8 +531,8 @@ wheels = [
 
 [[package]]
 name = "kik-os"
-version = "0.47.7"
-source = { git = "https://github.com/cornae/kik-os.git?rev=v0.47.7#a85af016fc1d86442bfff4b132916d6af0075651" }
+version = "0.47.14"
+source = { git = "https://github.com/cornae/kik-os.git?rev=v0.47.14#82b88c58d28e9f5b0cf04e171d825be141b3e983" }
 
 [package.optional-dependencies]
 django = [
@@ -563,7 +563,7 @@ project = [
 [[package]]
 name = "kik-prompts"
 version = "0.1.0"
-source = { git = "https://github.com/cornae/kik-prompts.git?rev=95c99344bc0340b3ca2360c2757419123932a706#95c99344bc0340b3ca2360c2757419123932a706" }
+source = { git = "https://github.com/cornae/kik-prompts.git?rev=b973a9f65f29a451c2dbb869b0073a1295015ada#b973a9f65f29a451c2dbb869b0073a1295015ada" }
 dependencies = [
     { name = "kik-os", extra = ["django", "project"] },
     { name = "pgvector" },
@@ -691,8 +691,8 @@ wheels = [
 
 [[package]]
 name = "patterns"
-version = "0.3.99"
-source = { git = "https://github.com/cornae/patterns.git?rev=v0.3.99#4ed125a559f37f347f7810cbc324e9766a83af20" }
+version = "0.3.100"
+source = { git = "https://github.com/cornae/patterns.git?rev=v0.3.100#992052f2a124312e839b2e784a5e9bf0edaf6882" }
 
 [[package]]
 name = "pgvector"
@@ -782,9 +782,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "kik-oidc", specifier = "==0.3.0" },
-    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.7" },
-    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=95c99344bc0340b3ca2360c2757419123932a706" },
-    { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.99" },
+    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.14" },
+    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=b973a9f65f29a451c2dbb869b0073a1295015ada" },
+    { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.100" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 
