@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.3.0...v0.4.0) (2026-12-08)
+
+
+### Features
+
+* update to kik-os v0.47.1 and patterns v0.3.96 ([#35](https://github.com/simplonbv/prompts-on-the-job/issues/35)) ([bae6f2f](https://github.com/simplonbv/prompts-on-the-job/commit/bae6f2f92f5cc13efb90bd42d7766a9832333fda))
+
 ## [0.3.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.2.2...v0.3.0) (2026-12-07)
 
 
