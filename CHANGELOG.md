@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.9.0...v0.10.0) (2026-12-09)
+
+
+### Features
+
+* let Kiki call the MCP server as the signed-in user ([#58](https://github.com/simplonbv/prompts-on-the-job/issues/58)) ([a180e3e](https://github.com/simplonbv/prompts-on-the-job/commit/a180e3ebc307d4574546c959b45288b87d83f48c))
+
 ## [0.9.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.8.0...v0.9.0) (2026-12-09)
 
 
