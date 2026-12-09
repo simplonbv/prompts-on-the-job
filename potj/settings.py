@@ -84,3 +84,13 @@ if OIDC_REQUIRED:
         MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1,
         "kik_oidc.middleware.OidcSessionMiddleware",
     )
+
+# Kiki may call the tools of the MCP servers listed for the "prompts" use
+# (Configuration -> Settings). A server whose authorization is the user's
+# sign-in token gets the signed-in person's OIDC access token (ADR-004).
+KIK_OS_ASSISTANT = {
+    **KIK_OS_ASSISTANT,
+    "TOOL_USE": os.environ.get("KIK_ASSISTANT_TOOL_USE", "prompts").strip(),
+}
+if OIDC_REQUIRED:
+    KIK_OS_ASSISTANT["USER_TOKEN"] = "kik_oidc.tokens.bearer"
