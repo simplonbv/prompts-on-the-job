@@ -17,7 +17,7 @@ kik-prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 prompts = { timestamp = "0001-01-01T00:00:00Z", span = "PT1M" }
 
 [manifest]
-overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.44" }]
+overrides = [{ name = "kik-os", extras = ["django", "project"], git = "https://github.com/cornae/kik-os.git?rev=v0.51.3" }]
 
 [[package]]
 name = "asgiref"
@@ -83,6 +83,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/0f/d40bbe294bbf004d436a8bcbcfaadca8b5140d39ad0ad3d73d1a8ba15f14/automat-25.4.16.tar.gz", hash = "sha256:0017591a5477066e90d26b0e696ddc143baafd87b588cfac8100bc6be9634de0", size = 129977, upload-time = "2025-04-16T20:12:16.002Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/02/ff/1175b0b7371e46244032d43a56862d0af455823b5280a50c63d99cc50f18/automat-25.4.16-py3-none-any.whl", hash = "sha256:04e9bce696a8d5671ee698005af6e5a9fa15354140a87f4870744604dcdd3ba1", size = 42842, upload-time = "2025-04-16T20:12:14.447Z" },
+]
+
+[[package]]
+name = "babel"
+version = "2.19.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz", hash = "sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27", size = 10695455, upload-time = "2026-11-24T20:14:32.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/3b/ddf4b07be846bfa361683729b5948c9c61a87fbdf09e69540d8e586bb7c5/babel-2.19.0-py3-none-any.whl", hash = "sha256:6d49734aed1d595b2c065d012174df8c83964692f26fc461702281634dd7555b", size = 10983582, upload-time = "2026-11-24T20:14:30.163Z" },
 ]
 
 [[package]]
@@ -531,11 +540,12 @@ wheels = [
 
 [[package]]
 name = "kik-os"
-version = "0.47.44"
-source = { git = "https://github.com/cornae/kik-os.git?rev=v0.47.44#96266616433163d61741444eaa5928178d3e2a82" }
+version = "0.51.3"
+source = { git = "https://github.com/cornae/kik-os.git?rev=v0.51.3#ca47f98dd5a05acd5d0c6f0758867aa7d02c13c0" }
 
 [package.optional-dependencies]
 django = [
+    { name = "babel" },
     { name = "channels" },
     { name = "channels-redis" },
     { name = "cryptography" },
@@ -546,6 +556,7 @@ django = [
     { name = "requests" },
 ]
 project = [
+    { name = "babel" },
     { name = "channels" },
     { name = "channels-redis" },
     { name = "cryptography" },
@@ -563,7 +574,7 @@ project = [
 [[package]]
 name = "kik-prompts"
 version = "0.1.0"
-source = { git = "https://github.com/cornae/kik-prompts.git?rev=e4547f01bfa531f68dff9a995984c02db19baa78#e4547f01bfa531f68dff9a995984c02db19baa78" }
+source = { git = "https://github.com/cornae/kik-prompts.git?rev=eccea77116209b3527b5c1d6d148d525867c41ec#eccea77116209b3527b5c1d6d148d525867c41ec" }
 dependencies = [
     { name = "kik-os", extra = ["django", "project"] },
     { name = "pgvector" },
@@ -712,8 +723,8 @@ wheels = [
 
 [[package]]
 name = "patterns"
-version = "0.3.102"
-source = { git = "https://github.com/cornae/patterns.git?rev=v0.3.102#b6622bd5f2f73ec5e45bf0d36f38e4b312ad97b1" }
+version = "0.3.103"
+source = { git = "https://github.com/cornae/patterns.git?rev=v0.3.103#ebebcb328c27204b5e6ce33e5fd17a02e36e7fd2" }
 
 [[package]]
 name = "pgvector"
@@ -803,9 +814,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "kik-oidc", specifier = "==0.3.0" },
-    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.47.44" },
-    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=e4547f01bfa531f68dff9a995984c02db19baa78" },
-    { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.102" },
+    { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.51.3" },
+    { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=eccea77116209b3527b5c1d6d148d525867c41ec" },
+    { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.103" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 
