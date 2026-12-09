@@ -525,7 +525,7 @@ wheels = [
 
 [[package]]
 name = "kik-oidc"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "authlib" },
@@ -533,9 +533,9 @@ dependencies = [
     { name = "kik-os", extra = ["django", "project"] },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/44/f0/455d0522dfcff81aafcb3c5add92150089bc74207071ef2004da6ec63f9b/kik_oidc-0.3.0.tar.gz", hash = "sha256:17da645fadb16b23f8362afe449e49506b01e95678688854b8b802ee0d21a0dd", size = 13887, upload-time = "2026-12-03T19:41:19.074Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b1/c7/672f2fc65bd2d1c0c70e6f12543ac4bc71218e65e9aec951396cbfbb513e/kik_oidc-0.4.0.tar.gz", hash = "sha256:2a5144eaed39448958fc967d061a7c7ba595fd5550e3fa8d6c48b41c40ca89f7", size = 15383, upload-time = "2026-12-09T22:05:28.807Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/7b/c49273245927196c9677d742d19b44e48a626dcc91b37e3b33ba74bbaaf0/kik_oidc-0.3.0-py3-none-any.whl", hash = "sha256:96fbaf8d7c894c92d3434d4ca26e99f976a81ab653ecc4b8a07dfe6c6369e65a", size = 19026, upload-time = "2026-12-03T19:41:17.933Z" },
+    { url = "https://files.pythonhosted.org/packages/85/49/87f7279bc6cede2bbfd9b65b460a46190493c559902722de2238b9bec7c4/kik_oidc-0.4.0-py3-none-any.whl", hash = "sha256:c877b38e8005b8291cb0caa0cb31124bb40a468a9464a6d2a2bcbf46dbd7a1e0", size = 21067, upload-time = "2026-12-09T22:05:27.905Z" },
 ]
 
 [[package]]
@@ -813,7 +813,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "kik-oidc", specifier = "==0.3.0" },
+    { name = "kik-oidc", specifier = "==0.4.0" },
     { name = "kik-os", extras = ["project"], git = "https://github.com/cornae/kik-os.git?rev=v0.52.0" },
     { name = "kik-prompts", git = "https://github.com/cornae/kik-prompts.git?rev=eccea77116209b3527b5c1d6d148d525867c41ec" },
     { name = "patterns", git = "https://github.com/cornae/patterns.git?rev=v0.3.103" },
