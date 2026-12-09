@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.8.0...v0.9.0) (2026-12-09)
+
+
+### Features
+
+* Upgrade kik-os 0.51.3 and kik-prompts eccea77 ([#55](https://github.com/simplonbv/prompts-on-the-job/issues/55)) ([66445be](https://github.com/simplonbv/prompts-on-the-job/commit/66445be44234070d7eb7cb371ca7a1661556d053))
+
 ## [0.8.0](https://github.com/simplonbv/prompts-on-the-job/compare/v0.7.0...v0.8.0) (2026-12-08)
 
 
